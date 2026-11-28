@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+  import SignUpPage from './pages/SignUpPage.svelte';
+
   type Feature = {
     number: string;
     title: string;
@@ -26,7 +29,21 @@
     ] },
   ];
 
-  let menuOpen = false;
+  let menuOpen = $state(false);
+  let pathname = $state(window.location.pathname);
+
+  onMount(() => {
+    const handlePopState = () => (pathname = window.location.pathname);
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  });
+
+  function navigate(path: string) {
+    window.history.pushState({}, '', path);
+    pathname = path;
+    window.scrollTo(0, 0);
+    menuOpen = false;
+  }
 
   function scrollToId(id: string) {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -34,8 +51,11 @@
   }
 </script>
 
-<svelte:head><title>JobTrack — Own your job search</title></svelte:head>
+<svelte:head><title>{pathname === '/signup' ? 'Create your account — JobTrack' : 'JobTrack — Own your job search'}</title></svelte:head>
 
+{#if pathname === '/signup'}
+  <SignUpPage />
+{:else}
 <header class="site-header">
   <a class="brand" href="#top" aria-label="JobTrack home">
     <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8.5h14v10H5zM9 8.5V6h6v2.5M5 12h14M10 12v2h4v-2" /></svg></span>
@@ -45,7 +65,7 @@
   <nav class:open={menuOpen} aria-label="Main navigation">
     <button type="button" onclick={() => scrollToId('features')}>Features</button>
     <button type="button" onclick={() => scrollToId('how-it-works')}>How it works</button>
-    <button class="nav-cta" type="button" onclick={() => scrollToId('get-started')}>Get started</button>
+    <button class="nav-cta" type="button" onclick={() => navigate('/signup')}>Get started</button>
   </nav>
 </header>
 
@@ -56,7 +76,7 @@
       <h1 id="hero-title">Own your<br /><em>job search.</em></h1>
       <p class="hero-lede">Applications, interviews, resumes, and follow-ups—brought together in one focused workspace.</p>
       <div class="hero-actions">
-        <button class="button button-primary" type="button" onclick={() => scrollToId('get-started')}>Start tracking free <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6M3 10h10" /></svg></button>
+        <button class="button button-primary" type="button" onclick={() => navigate('/signup')}>Start tracking free <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6M3 10h10" /></svg></button>
         <button class="text-link" type="button" onclick={() => scrollToId('how-it-works')}>See how it works <span aria-hidden="true">↓</span></button>
       </div>
       <p class="microcopy"><span class="avatar-stack" aria-hidden="true"><i>R</i><i>C</i><i>J</i></span> Built for job seekers, by job seekers.</p>
@@ -137,7 +157,7 @@
     <p class="eyebrow"><span></span> Ready when you are</p>
     <h2 id="cta-title">Your next opportunity<br />deserves a <em>clear path.</em></h2>
     <p>Bring your job search into focus. Start tracking in minutes.</p>
-    <button class="button button-primary" type="button">Create your workspace <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6M3 10h10" /></svg></button>
+    <button class="button button-primary" type="button" onclick={() => navigate('/signup')}>Create your workspace <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6M3 10h10" /></svg></button>
   </section>
 </main>
 
@@ -145,3 +165,4 @@
   <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8.5h14v10H5zM9 8.5V6h6v2.5M5 12h14M10 12v2h4v-2" /></svg></span><span>JobTrack</span></a>
   <p>Make every application count.</p><small>© 2026 JobTrack</small>
 </footer>
+{/if}

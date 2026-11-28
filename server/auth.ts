@@ -1,13 +1,50 @@
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { getDatabase } from "./database/index.ts";
+import { fromNodeHeaders } from "better-auth/node";
+import type { NextFunction, Request, Response } from "express";
 
 // We get the database instance that was already initialized in app.ts
 const db = getDatabase();
 
 export const auth = betterAuth({
   database: mongodbAdapter(db),
+  trustedOrigins: [process.env.CLIENT_URL || 'http://localhost:5173'
+  ],
+  advanced: {
+    database: {
+      joins: true,
+    },
+  },
   emailAndPassword: {
     enabled: true,
   },
 });
+
+type AuthSession = NonNullable<Awaited<ReturnType<typeof auth.api.getSession>>>;
+
+declare global {
+  namespace Express {
+    interface Request {
+      auth?: AuthSession;
+    }
+  }
+}
+
+export async function requireAuth(req: Request, res: Response, next: NextFunction) {
+  try {
+    const session = await auth.api.getSession({
+      headers: fromNodeHeaders(req.headers),
+    });
+
+    if (!session) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    req.auth = session;
+    next();
+  } catch (error) {
+    console.error("Session validation failed:", error);
+    res.status(500).json({ error: "Unable to validate session" });
+  }
+}

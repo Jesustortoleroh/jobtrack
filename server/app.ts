@@ -18,6 +18,11 @@ const __dirname = path.dirname(__filename);
 
 const app: express.Application = express();
 
+app.use(cors({
+    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    credentials: true,
+}));
+
 // --- 1. BETTER AUTH HANDLER ---
 // This must be mounted BEFORE express.json() so Better-Auth can handle its own body parsing.
 // Using '/api/auth/*splat' for Express 5.
@@ -29,7 +34,6 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json({ limit: '10kb' }));
 
 app.use(helmet());
-app.use(cors());
 
 if (process.env.NODE_ENV === 'development') {
     app.use(morgan('dev'));
