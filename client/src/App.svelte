@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import Toaster from './lib/components/Toaster.svelte';
   import SignUpPage from './pages/SignUpPage.svelte';
 
   type Feature = {
@@ -166,3 +167,5 @@
   <p>Make every application count.</p><small>© 2026 JobTrack</small>
 </footer>
 {/if}
+
+<Toaster />

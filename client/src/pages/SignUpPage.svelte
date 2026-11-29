@@ -1,17 +1,18 @@
 <script lang="ts">
-  import Input from '../lib/components/forms/Input.svelte';
-  import { authClient } from '../lib/auth-client';
+  import Input from "../lib/components/forms/Input.svelte";
+  import { authClient } from "../lib/auth-client";
+  import { toast } from "../lib/toast";
 
-  let displayName = $state('');
-  let email = $state('');
-  let password = $state('');
+  let displayName = $state("");
+  let email = $state("");
+  let password = $state("");
   let isSubmitting = $state(false);
-  let errorMessage = $state('');
+  let errorMessage = $state("");
   let isComplete = $state(false);
 
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
-    errorMessage = '';
+    errorMessage = "";
     isSubmitting = true;
 
     try {
@@ -22,27 +23,36 @@
       });
 
       if (error) {
-        errorMessage = error.message ?? 'We could not create your account. Please try again.';
+        errorMessage =
+          error.message ??
+          "We could not create your account. Please try again.";
         return;
       }
 
       isComplete = true;
     } catch {
-      errorMessage = 'We could not reach the server. Check your connection and try again.';
+      errorMessage =
+        "We could not reach the server. Check your connection and try again.";
     } finally {
       isSubmitting = false;
+      toast.success("Account created successfully.");
     }
   }
 </script>
 
 <svelte:head>
-  <meta name="description" content="Create a JobTrack account and bring your job search into one focused workspace." />
+  <meta
+    name="description"
+    content="Create a JobTrack account and bring your job search into one focused workspace."
+  />
 </svelte:head>
 
 <main class="auth-page">
   <a class="brand" href="/" aria-label="JobTrack home">
     <span class="brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path d="M5 8.5h14v10H5zM9 8.5V6h6v2.5M5 12h14M10 12v2h4v-2" /></svg>
+      <svg viewBox="0 0 24 24"
+        ><path d="M5 8.5h14v10H5zM9 8.5V6h6v2.5M5 12h14M10 12v2h4v-2" /></svg
+      >
     </span>
     <span>JobTrack</span>
   </a>
@@ -52,34 +62,74 @@
       <div class="success-mark" aria-hidden="true">✓</div>
       <p class="eyebrow"><span></span> Account created</p>
       <h1 id="signup-title">You’re ready to<br /><em>get organized.</em></h1>
-      <p class="auth-lede">Your JobTrack account is ready. You can start turning your job search into a clear plan.</p>
+      <p class="auth-lede">
+        Your JobTrack account is ready. You can start turning your job search
+        into a clear plan.
+      </p>
       <a class="button button-primary" href="/">Continue to JobTrack</a>
     {:else}
       <p class="eyebrow"><span></span> Start tracking free</p>
       <h1 id="signup-title">Create your<br /><em>workspace.</em></h1>
-      <p class="auth-lede">A calmer job search starts with one place for every application, interview, and follow-up.</p>
+      <p class="auth-lede">
+        A calmer job search starts with one place for every application,
+        interview, and follow-up.
+      </p>
 
       <form onsubmit={handleSubmit}>
-        <Input id="display-name" label="Display name" autocomplete="name" placeholder="Taylor Morgan" required bind:value={displayName} disabled={isSubmitting} />
-        <Input id="email" label="Email address" type="email" autocomplete="email" placeholder="taylor@example.com" required bind:value={email} disabled={isSubmitting} />
-        <Input id="password" label="Password" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength={8} required bind:value={password} disabled={isSubmitting} />
+        <Input
+          id="display-name"
+          label="Display name"
+          autocomplete="name"
+          placeholder="Taylor Morgan"
+          required
+          bind:value={displayName}
+          disabled={isSubmitting}
+        />
+        <Input
+          id="email"
+          label="Email address"
+          type="email"
+          autocomplete="email"
+          placeholder="taylor@example.com"
+          required
+          bind:value={email}
+          disabled={isSubmitting}
+        />
+        <Input
+          id="password"
+          label="Password"
+          type="password"
+          autocomplete="new-password"
+          placeholder="At least 8 characters"
+          minlength={8}
+          required
+          bind:value={password}
+          disabled={isSubmitting}
+        />
 
         {#if errorMessage}
           <p class="form-error" role="alert">{errorMessage}</p>
         {/if}
 
-        <button class="button button-primary submit-button" type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Creating account…' : 'Create account'}
+        <button
+          class="button button-primary submit-button"
+          type="submit"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Creating account…" : "Create account"}
           {#if !isSubmitting}
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6M3 10h10" /></svg>
+            <svg viewBox="0 0 20 20" aria-hidden="true"
+              ><path d="m7 4 6 6-6 6M3 10h10" /></svg
+            >
           {/if}
         </button>
       </form>
-
     {/if}
   </section>
 
-  <p class="auth-note">Your applications are personal. Your data stays yours.</p>
+  <p class="auth-note">
+    Your applications are personal. Your data stays yours.
+  </p>
 </main>
 
 <style>
@@ -88,8 +138,7 @@
     padding: 32px clamp(20px, 5vw, 72px);
     display: grid;
     grid-template-rows: auto 1fr auto;
-    background:
-      linear-gradient(115deg, transparent 0 63%, #e9674514 63% 100%),
+    background: linear-gradient(115deg, transparent 0 63%, #e9674514 63% 100%),
       var(--paper);
   }
 
