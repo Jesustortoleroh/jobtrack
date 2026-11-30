@@ -10,6 +10,11 @@ import { toNodeHandler } from "better-auth/node";
 // Local Imports
 import { auth } from "./auth.ts";
 import routes from './routes/index.ts';
+import applicationRoutes from './routes/applications.routes.ts';
+import dashboardRoutes from './routes/dashboard.routes.ts';
+import notesRoutes from './routes/notes.routes.ts';
+import eventsRoutes from './routes/events.routes.ts';
+import contactsRoutes from './routes/contacts.routes.ts';
 import EntityNotFoundError from './errors/EntityNotFoundError.ts';
 import { globalErrorHandler } from './middleware/error.middleware.ts';
 
@@ -48,6 +53,11 @@ app.use('/api', limiter);
 
 // --- 3. ROUTES ---
 app.use('/api/v1/', routes);
+app.use('/api/applications', applicationRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+app.use('/api', notesRoutes);
+app.use('/api', eventsRoutes);
+app.use('/api', contactsRoutes);
 
 // Health Check
 app.get('/health', (req, res) => {
