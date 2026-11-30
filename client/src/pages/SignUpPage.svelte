@@ -9,6 +9,17 @@
   let isSubmitting = $state(false);
   let errorMessage = $state("");
   let isComplete = $state(false);
+  let {
+    onNavigate,
+  }: {
+    onNavigate: (path: string) => void;
+  } = $props();
+
+  let displayName = $state('');
+  let email = $state('');
+  let password = $state('');
+  let isSubmitting = $state(false);
+  let errorMessage = $state('');
 
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
@@ -29,7 +40,7 @@
         return;
       }
 
-      isComplete = true;
+      onNavigate('/dashboard');
     } catch {
       errorMessage =
         "We could not reach the server. Check your connection and try again.";
@@ -37,6 +48,11 @@
       isSubmitting = false;
       toast.success("Account created successfully.");
     }
+  }
+
+  function navigateToSignIn(event: MouseEvent) {
+    event.preventDefault();
+    onNavigate('/signin');
   }
 </script>
 
@@ -109,7 +125,26 @@
 
         {#if errorMessage}
           <p class="form-error" role="alert">{errorMessage}</p>
+    <p class="eyebrow"><span></span> Start tracking free</p>
+    <h1 id="signup-title">Create your<br /><em>workspace.</em></h1>
+    <p class="auth-lede">A calmer job search starts with one place for every application, interview, and follow-up.</p>
+
+    <form onsubmit={handleSubmit}>
+      <Input id="display-name" label="Display name" autocomplete="name" placeholder="Taylor Morgan" required bind:value={displayName} disabled={isSubmitting} />
+      <Input id="email" label="Email address" type="email" autocomplete="email" placeholder="taylor@example.com" required bind:value={email} disabled={isSubmitting} />
+      <Input id="password" label="Password" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength={8} required bind:value={password} disabled={isSubmitting} />
+
+      {#if errorMessage}
+        <p class="form-error" role="alert">{errorMessage}</p>
+      {/if}
+
+      <button class="button button-primary submit-button" type="submit" disabled={isSubmitting}>
+        {isSubmitting ? 'Creating account…' : 'Create account'}
+        {#if !isSubmitting}
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6M3 10h10" /></svg>
         {/if}
+      </button>
+    </form>
 
         <button
           class="button button-primary submit-button"
@@ -125,6 +160,7 @@
         </button>
       </form>
     {/if}
+    <p class="auth-switch">Already have an account? <a href="/signin" onclick={navigateToSignIn}>Sign in</a></p>
   </section>
 
   <p class="auth-note">
@@ -187,34 +223,24 @@
     line-height: 1.5;
   }
 
+  .auth-switch,
   .auth-note {
     color: var(--muted);
     font-size: 12px;
     text-align: center;
   }
 
+  .auth-switch {
+    margin: 24px 0 0;
+  }
+
+  .auth-switch a {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
   .auth-note {
     margin: 0;
-  }
-
-  .success-mark {
-    width: 58px;
-    height: 58px;
-    margin-bottom: 30px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: #e5f0e9;
-    color: #45805e;
-    font-size: 22px;
-  }
-
-  .success-mark + .eyebrow {
-    margin-bottom: 20px;
-  }
-
-  .auth-card > .button {
-    text-decoration: none;
   }
 
   @media (max-width: 600px) {

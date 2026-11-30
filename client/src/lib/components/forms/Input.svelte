@@ -1,6 +1,6 @@
 <script lang="ts">
   type InputType = 'email' | 'password' | 'text';
-  type Autocomplete = 'email' | 'name' | 'new-password';
+  type Autocomplete = 'current-password' | 'email' | 'name' | 'new-password';
 
   let {
     id,
