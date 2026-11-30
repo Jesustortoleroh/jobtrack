@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import Toaster from './lib/components/Toaster.svelte';
   import DashboardPage from './pages/DashboardPage.svelte';
   import SignInPage from './pages/SignInPage.svelte';
   import SignUpPage from './pages/SignUpPage.svelte';
@@ -180,3 +181,5 @@
   <p>Make every application count.</p><small>© 2026 JobTrack</small>
 </footer>
 {/if}
+
+<Toaster />

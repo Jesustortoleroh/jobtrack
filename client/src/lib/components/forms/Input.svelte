@@ -13,6 +13,7 @@
     required = false,
     minlength,
     disabled = false,
+    error,
   }: {
     id: string;
     label: string;
@@ -24,6 +25,7 @@
     required?: boolean;
     minlength?: number;
     disabled?: boolean;
+    error?: string;
   } = $props();
 </script>
 
@@ -39,7 +41,12 @@
     {required}
     {minlength}
     {disabled}
+    aria-invalid={error ? 'true' : undefined}
+    aria-describedby={error ? `${id}-error` : undefined}
   />
+  {#if error}
+    <span class="validation-message" id={`${id}-error`} role="alert">{error}</span>
+  {/if}
 </label>
 
 <style>
@@ -80,5 +87,16 @@
   input:disabled {
     cursor: not-allowed;
     opacity: 0.65;
+  }
+
+  input[aria-invalid='true'] {
+    border-color: var(--accent);
+  }
+
+  .validation-message {
+    color: #8c321e;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
   }
 </style>
