@@ -1,5 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import DashboardPage from './pages/DashboardPage.svelte';
+  import SignInPage from './pages/SignInPage.svelte';
   import SignUpPage from './pages/SignUpPage.svelte';
 
   type Feature = {
@@ -49,12 +51,23 @@
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
     menuOpen = false;
   }
+
+  function pageTitle(path: string) {
+    if (path === '/signup') return 'Create your account — JobTrack';
+    if (path === '/signin') return 'Sign in — JobTrack';
+    if (path === '/dashboard') return 'Dashboard — JobTrack';
+    return 'JobTrack — Own your job search';
+  }
 </script>
 
-<svelte:head><title>{pathname === '/signup' ? 'Create your account — JobTrack' : 'JobTrack — Own your job search'}</title></svelte:head>
+<svelte:head><title>{pageTitle(pathname)}</title></svelte:head>
 
 {#if pathname === '/signup'}
-  <SignUpPage />
+  <SignUpPage onNavigate={navigate} />
+{:else if pathname === '/signin'}
+  <SignInPage onNavigate={navigate} />
+{:else if pathname === '/dashboard'}
+  <DashboardPage onNavigate={navigate} />
 {:else}
 <header class="site-header">
   <a class="brand" href="#top" aria-label="JobTrack home">
@@ -65,6 +78,7 @@
   <nav class:open={menuOpen} aria-label="Main navigation">
     <button type="button" onclick={() => scrollToId('features')}>Features</button>
     <button type="button" onclick={() => scrollToId('how-it-works')}>How it works</button>
+    <button type="button" onclick={() => navigate('/signin')}>Sign in</button>
     <button class="nav-cta" type="button" onclick={() => navigate('/signup')}>Get started</button>
   </nav>
 </header>
