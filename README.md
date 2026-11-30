@@ -90,5 +90,9 @@ Run these commands from the repository root:
 | `pnpm --dir client build` | Build the client for production |
 | `pnpm --dir client preview` | Preview the production client build |
 | `pnpm --dir server build` | Type-check the server |
+| `pnpm --dir server lint` | Run ESLint on the server |
+| `pnpm --dir server lint:fix` | Automatically fix supported ESLint issues |
+| `pnpm --dir server format` | Format server files with Prettier |
+| `pnpm --dir server format:check` | Check server formatting without modifying files |
 | `pnpm --dir server test:ci` | Run the server test suite once |
 | `pnpm --dir server init-db` | Initialize the database |
