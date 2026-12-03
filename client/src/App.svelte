@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Toaster from './lib/components/Toaster.svelte';
+  import ContactsPage from './pages/ContactsPage.svelte';
   import DashboardPage from './pages/DashboardPage.svelte';
   import SignInPage from './pages/SignInPage.svelte';
   import SignUpPage from './pages/SignUpPage.svelte';
@@ -57,6 +58,7 @@
     if (path === '/signup') return 'Create your account — JobTrack';
     if (path === '/signin') return 'Sign in — JobTrack';
     if (path === '/dashboard') return 'Dashboard — JobTrack';
+    if (path === '/contacts') return 'Contacts — JobTrack';
     return 'JobTrack — Own your job search';
   }
 </script>
@@ -69,6 +71,8 @@
   <SignInPage onNavigate={navigate} />
 {:else if pathname === '/dashboard'}
   <DashboardPage onNavigate={navigate} />
+{:else if pathname === '/contacts'}
+  <ContactsPage onNavigate={navigate} />
 {:else}
 <header class="site-header">
   <a class="brand" href="#top" aria-label="JobTrack home">

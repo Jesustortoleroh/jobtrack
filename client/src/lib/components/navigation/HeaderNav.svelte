@@ -41,6 +41,7 @@
 
   <nav aria-label="Account navigation">
     <button class="dashboard-link" type="button" onclick={() => onNavigate('/dashboard')}>Dashboard</button>
+    <button class="contacts-link" type="button" onclick={() => onNavigate('/contacts')}>Contacts</button>
     <button class="sign-out-button" type="button" onclick={handleSignOut} disabled={isSigningOut}>
       {isSigningOut ? 'Signing out…' : 'Sign out'}
     </button>
@@ -126,7 +127,8 @@
       gap: 12px;
     }
 
-    .dashboard-link {
+    .dashboard-link,
+    .contacts-link {
       display: none;
     }
 
