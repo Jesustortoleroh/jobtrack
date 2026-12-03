@@ -15,6 +15,7 @@ import dashboardRoutes from './routes/dashboard.routes.ts';
 import notesRoutes from './routes/notes.routes.ts';
 import eventsRoutes from './routes/events.routes.ts';
 import contactsRoutes from './routes/contacts.routes.ts';
+import resumeRoutes from './routes/resumes.routes.ts';
 import EntityNotFoundError from './errors/EntityNotFoundError.ts';
 import { globalErrorHandler } from './middleware/error.middleware.ts';
 
@@ -60,6 +61,7 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use('/api', notesRoutes);
 app.use('/api', eventsRoutes);
 app.use('/api', contactsRoutes);
+app.use('/api/resumes', resumeRoutes);
 
 // Health Check
 app.get('/health', (req, res) => {

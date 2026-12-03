@@ -4,6 +4,7 @@ import dashboardRoutes from './dashboard.routes.ts';
 import notesRoutes from './notes.routes.ts';
 import eventsRoutes from './events.routes.ts';
 import contactsRoutes from './contacts.routes.ts';
+import resumeRoutes from './resumes.routes.ts';
 
 const router: Router = Router();
 
@@ -17,5 +18,6 @@ router.use('/dashboard', dashboardRoutes);
 router.use('/', notesRoutes);
 router.use('/', eventsRoutes);
 router.use('/', contactsRoutes);
+router.use('/resumes', resumeRoutes);
 
 export default router;
