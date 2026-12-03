@@ -18,7 +18,7 @@ router.get('/summary', async (req, res, next) => {
     const db = getDatabase();
     const id = userId(req);
     const now = new Date();
-    const [applications, upcomingEvents, overdueActions] = await Promise.all([
+    const [applications, upcomingEvents, overdueActions, recentNotes, recentEvents] = await Promise.all([
       db.collection('applications').find({ userId: id }).toArray(),
       db
         .collection('events')
@@ -32,6 +32,18 @@ router.get('/summary', async (req, res, next) => {
         .sort({ nextActionAt: 1 })
         .limit(10)
         .toArray(),
+      db
+        .collection('notes')
+        .find({ userId: id })
+        .sort({ createdAt: -1 })
+        .limit(8)
+        .toArray(),
+      db
+        .collection('events')
+        .find({ userId: id })
+        .sort({ createdAt: -1 })
+        .limit(8)
+        .toArray(),
     ]);
     const counts: Record<string, number> = {
       wishlist: 0,
@@ -44,6 +56,24 @@ router.get('/summary', async (req, res, next) => {
       if (typeof application.status === 'string' && application.status in counts)
         counts[application.status] = (counts[application.status] ?? 0) + 1;
     }
+    const applicationById = new Map(applications.map((application) => [String(application._id), application]));
+    const recentActivity = [
+      ...recentNotes.map((note) => ({
+        type: 'note',
+        createdAt: note.createdAt,
+        application: applicationById.get(String(note.applicationId)) ?? null,
+        data: note,
+      })),
+      ...recentEvents.map((event) => ({
+        type: 'event',
+        createdAt: event.createdAt,
+        application: applicationById.get(String(event.applicationId)) ?? null,
+        data: event,
+      })),
+    ]
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 8);
+
     res.json({
       data: {
         activeCount:
@@ -54,6 +84,7 @@ router.get('/summary', async (req, res, next) => {
         countsByStatus: counts,
         upcomingEvents,
         overdueActions,
+        recentActivity,
       },
     });
   } catch (error) {
