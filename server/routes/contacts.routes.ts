@@ -166,7 +166,7 @@ router.get('/contacts/:contactId', async (req, res, next) => {
       .find({ contactId: new ObjectId(contactId), userId: userId(req) })
       .sort({ createdAt: -1 })
       .toArray();
-    res.json({ data: { ...contact, applications, notes } });
+    res.json({ data: { ...contact, applications, contactNotes: notes } });
   } catch (error) {
     next(error);
   }

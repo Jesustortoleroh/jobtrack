@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import HeaderNav from "../lib/components/navigation/HeaderNav.svelte";
   import { authClient } from "../lib/auth-client";
+  import { toast } from "../lib/toast";
 
   let { onNavigate }: { onNavigate: (path: string) => void } = $props();
   type Application = {
@@ -34,8 +35,9 @@
 
   let isCheckingSession = $state(true);
   let isLoading = $state(true);
-  let errorMessage = $state("");
+  let hasLoadError = $state(false);
   let summary = $state<Summary | null>(null);
+  let contactCount = $state(0);
   const labels: Record<string, string> = {
     wishlist: "Saved",
     applied: "Applied",
@@ -79,15 +81,21 @@
   };
   async function loadSummary() {
     isLoading = true;
-    errorMessage = "";
+    hasLoadError = false;
     try {
       const response = await fetch(`${baseUrl()}/dashboard/summary`, {
         credentials: "include",
       });
       if (!response.ok) throw new Error("dashboard request failed");
       summary = ((await response.json()) as { data: Summary }).data;
+      const contactsResponse = await fetch(`${baseUrl()}/contacts`, {
+        credentials: "include",
+      });
+      if (!contactsResponse.ok) throw new Error("contacts request failed");
+      contactCount = ((await contactsResponse.json()) as { data: unknown[] }).data.length;
     } catch {
-      errorMessage = "We could not load your dashboard. Please try again.";
+      hasLoadError = true;
+      toast.error("We could not load your dashboard. Please try again.");
     } finally {
       isLoading = false;
     }
@@ -128,13 +136,7 @@
         Add application <span aria-hidden="true">＋</span>
       </button>
     </section>
-    {#if errorMessage}
-      <div class="feedback" role="alert">
-        <span>{errorMessage}</span><button type="button" onclick={loadSummary}>
-          Try again
-        </button>
-      </div>
-    {:else if isLoading}
+    {#if isLoading}
       <div class="loading-panel" aria-live="polite">
         Gathering your latest activity…
       </div>
@@ -170,6 +172,21 @@
         </article>
       </section>
       <section class="dashboard-grid" aria-label="Dashboard details">
+        <article class="panel">
+          <a class="contact-panel-link" href="/contacts" onclick={(event) => { event.preventDefault(); onNavigate("/contacts"); }}>
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow"><span></span> Your network</p>
+                <h2>Contacts</h2>
+              </div>
+              <span class="link-button">View contacts ↗</span>
+            </div>
+            <div class="contact-summary">
+              <strong>{contactCount}</strong>
+              <div><b>{contactCount === 1 ? "contact" : "contacts"}</b><p>Keep recruiters and connections close to each application.</p></div>
+            </div>
+          </a>
+        </article>
         <article class="panel">
           <div class="panel-heading">
             <div>
@@ -291,6 +308,8 @@
             </div>{/if}
         </article>
       </section>
+    {:else if hasLoadError}
+      <div class="retry-panel"><button type="button" onclick={loadSummary}>Try again</button></div>
     {/if}
   </main>
 {/if}
@@ -527,6 +546,12 @@
   .activity {
     cursor: default;
   }
+  .contact-summary { min-height: 83px; display: flex; align-items: center; gap: 18px; padding-top: 5px; }
+  .contact-panel-link { display: block; color: inherit; text-decoration: none; }
+  .contact-panel-link:hover h2, .contact-panel-link:hover .link-button { color: var(--accent); }
+  .contact-summary > strong { color: var(--accent); font: 600 52px "Manrope"; letter-spacing: -3px; }
+  .contact-summary b { display: block; font-size: 13px; }
+  .contact-summary p { max-width: 220px; margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
   .activity-icon {
     width: 31px;
     height: 31px;
@@ -550,22 +575,13 @@
     margin: 5px 0 0;
     font-size: 11px;
   }
-  .feedback {
-    margin: -25px 0 35px;
-    padding: 14px 16px;
-    display: flex;
-    justify-content: space-between;
-    border: 1px solid #e4b6a8;
-    background: #fff6f3;
-    color: #8c321e;
-    font-size: 13px;
-  }
-  .feedback button {
+  .retry-panel { margin-top: 25px; text-align: center; }
+  .retry-panel button {
     border: 0;
     border-bottom: 1px solid currentColor;
     background: none;
     cursor: pointer;
-    color: inherit;
+    color: var(--ink);
     font-size: 12px;
     font-weight: 700;
   }
