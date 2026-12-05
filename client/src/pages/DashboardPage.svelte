@@ -131,9 +131,9 @@
       <button
         class="primary-button"
         type="button"
-        onclick={() => onNavigate("/applications/new")}
+        onclick={() => onNavigate("/applications")}
       >
-        Add application <span aria-hidden="true">＋</span>
+        View applications <span aria-hidden="true">↗</span>
       </button>
     </section>
     {#if isLoading}
