@@ -1,6 +1,6 @@
 name: Server CI
 
-on:
+"on":
   push:
     paths:
       - "server/**"
