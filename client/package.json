@@ -17,6 +17,7 @@
     "vite": "^7.0.0"
   },
   "dependencies": {
-    "better-auth": "^1.7.28"
+    "better-auth": "^1.7.28",
+    "svelte-spa-router": "^5.1.1"
   }
 }
