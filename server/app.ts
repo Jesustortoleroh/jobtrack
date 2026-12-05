@@ -63,6 +63,18 @@ app.use('/api', eventsRoutes);
 app.use('/api', contactsRoutes);
 app.use('/api/resumes', resumeRoutes);
 
+app.get('/', (_req, res) => {
+  res.status(200).json({
+    service: 'JobTrack API',
+    status: 'running',
+    message: 'The JobTrack backend is running.',
+    endpoints: {
+      health: '/health',
+      apiV1: '/api/v1/',
+    },
+  });
+});
+
 // Health Check
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'success', message: 'Server is running' });
