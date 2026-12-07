@@ -64,6 +64,8 @@ CLIENT_URL=http://localhost:5173
 
 For MongoDB Atlas, replace `MONGO_URI` with your Atlas connection string. Do not commit either `.env` file.
 
+For production, set `CLIENT_URL` to the frontend's exact HTTPS origin and `BETTER_AUTH_URL` to the public backend origin. When `CLIENT_URL` is HTTPS, authentication cookies are configured for cross-site requests so sessions work when the client and API use different hosts.
+
 ### 4. Start the application
 
 Run the server in one terminal:
