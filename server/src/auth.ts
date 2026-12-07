@@ -6,11 +6,16 @@ import type { NextFunction, Request, Response } from 'express';
 
 // We get the database instance that was already initialized in app.ts
 const db = getDatabase();
+const useCrossSiteCookies = process.env.CLIENT_URL?.startsWith('https://') ?? false;
 
 export const auth = betterAuth({
   database: mongodbAdapter(db),
   trustedOrigins: [process.env.CLIENT_URL || 'http://localhost:5173'],
   advanced: {
+    defaultCookieAttributes: {
+      sameSite: useCrossSiteCookies ? 'none' : 'lax',
+      secure: useCrossSiteCookies,
+    },
     database: {
       joins: true,
     },

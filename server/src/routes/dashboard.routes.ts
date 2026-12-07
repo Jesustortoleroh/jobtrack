@@ -1,7 +1,24 @@
 import { Router, type Request } from 'express';
+import { type Document, type ObjectId } from 'mongodb';
 import { requireAuth } from '../auth.ts';
 import { getDatabase } from '../database/index.ts';
 import CustomError from '../errors/CustomError.ts';
+
+type DashboardApplication = Document & {
+  userId: string;
+  status?: string;
+  nextActionAt?: Date | null;
+};
+
+type DashboardActivity = Document & {
+  userId: string;
+  applicationId?: ObjectId | string | null;
+  createdAt: Date;
+};
+
+type DashboardEvent = DashboardActivity & {
+  startsAt: Date;
+};
 
 const router: Router = Router();
 
@@ -18,33 +35,34 @@ router.get('/summary', async (req, res, next) => {
     const db = getDatabase();
     const id = userId(req);
     const now = new Date();
-    const [applications, upcomingEvents, overdueActions, recentNotes, recentEvents] = await Promise.all([
-      db.collection('applications').find({ userId: id }).toArray(),
-      db
-        .collection('events')
-        .find({ userId: id, startsAt: { $gte: now } })
-        .sort({ startsAt: 1 })
-        .limit(10)
-        .toArray(),
-      db
-        .collection('applications')
-        .find({ userId: id, nextActionAt: { $lt: now } })
-        .sort({ nextActionAt: 1 })
-        .limit(10)
-        .toArray(),
-      db
-        .collection('notes')
-        .find({ userId: id })
-        .sort({ createdAt: -1 })
-        .limit(8)
-        .toArray(),
-      db
-        .collection('events')
-        .find({ userId: id })
-        .sort({ createdAt: -1 })
-        .limit(8)
-        .toArray(),
-    ]);
+    const [applications, upcomingEvents, overdueActions, recentNotes, recentEvents] =
+      await Promise.all([
+        db.collection<DashboardApplication>('applications').find({ userId: id }).toArray(),
+        db
+          .collection<DashboardEvent>('events')
+          .find({ userId: id, startsAt: { $gte: now } })
+          .sort({ startsAt: 1 })
+          .limit(10)
+          .toArray(),
+        db
+          .collection<DashboardApplication>('applications')
+          .find({ userId: id, nextActionAt: { $lt: now } })
+          .sort({ nextActionAt: 1 })
+          .limit(10)
+          .toArray(),
+        db
+          .collection<DashboardActivity>('notes')
+          .find({ userId: id })
+          .sort({ createdAt: -1 })
+          .limit(8)
+          .toArray(),
+        db
+          .collection<DashboardEvent>('events')
+          .find({ userId: id })
+          .sort({ createdAt: -1 })
+          .limit(8)
+          .toArray(),
+      ]);
     const counts: Record<string, number> = {
       wishlist: 0,
       applied: 0,
@@ -56,7 +74,10 @@ router.get('/summary', async (req, res, next) => {
       if (typeof application.status === 'string' && application.status in counts)
         counts[application.status] = (counts[application.status] ?? 0) + 1;
     }
-    const applicationById = new Map(applications.map((application) => [String(application._id), application]));
+    const applicationById = new Map<string, (typeof applications)[number]>();
+    for (const application of applications) {
+      applicationById.set(String(application._id), application);
+    }
     const recentActivity = [
       ...recentNotes.map((note) => ({
         type: 'note',
@@ -71,7 +92,7 @@ router.get('/summary', async (req, res, next) => {
         data: event,
       })),
     ]
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
       .slice(0, 8);
 
     res.json({
@@ -96,7 +117,10 @@ router.get('/analytics', async (req, res, next) => {
   try {
     const db = getDatabase();
     const id = userId(req);
-    const applications = await db.collection('applications').find({ userId: id }).toArray();
+    const applications = await db
+      .collection<DashboardApplication>('applications')
+      .find({ userId: id })
+      .toArray();
     const counts: Record<string, number> = {
       wishlist: 0,
       applied: 0,
