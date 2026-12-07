@@ -2,8 +2,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import type { NextFunction, Request, Response } from 'express';
 import { ObjectId } from 'mongodb';
 import request from 'supertest';
-import { getDatabase } from '../../../database/index.ts';
-import routes from '../../../routes/index.ts';
+import { getDatabase } from '../../../src/database/index.ts';
+import routes from '../../../src/routes/index.ts';
 import { createApiTestApp } from '../../helpers/http.ts';
 import {
   closeInMemoryMongo,
@@ -11,7 +11,7 @@ import {
   type InMemoryMongo,
 } from '../../helpers/mongo.ts';
 
-vi.mock('../../../auth.ts', () => ({
+vi.mock('../../../src/auth.ts', () => ({
   requireAuth: (req: Request, res: Response, next: NextFunction) => {
     const authenticatedUserId = req.get('x-test-user');
     if (!authenticatedUserId) {
@@ -24,7 +24,7 @@ vi.mock('../../../auth.ts', () => ({
   },
 }));
 
-vi.mock('../../../database/index.ts', () => ({
+vi.mock('../../../src/database/index.ts', () => ({
   getDatabase: vi.fn(),
 }));
 

@@ -7,11 +7,12 @@
   "scripts": {
     "test": "vitest",
     "test:ci": "vitest run",
-    "lint:ci": "eslint app.ts routes/applications.routes.ts services/application.service.ts tests",
-    "start": "node --experimental-strip-types server.ts",
-    "build": "tsc",
-    "dev": "tsx --watch --env-file=.env server.ts",
-    "init-db": "tsx --env-file=.env database/init-db.ts",
+    "lint:ci": "eslint src/app.ts src/routes/applications.routes.ts src/services/application.service.ts tests",
+    "start": "node --experimental-strip-types src/server.ts",
+    "build": "tsx src/scripts/generate-swagger.ts && tsc",
+    "swagger:generate": "tsx src/scripts/generate-swagger.ts",
+    "dev": "tsx --watch --env-file=.env src/server.ts",
+    "init-db": "tsx --env-file=.env src/database/init-db.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
@@ -33,6 +34,7 @@
     "@types/morgan": "^1.9.10",
     "@types/node": "^22.13.9",
     "@types/supertest": "^7.2.1",
+    "@types/swagger-jsdoc": "^6.0.4",
     "@types/swagger-ui-express": "^4.1.8",
     "eslint": "10.15.0",
     "eslint-config-prettier": "10.1.9",
@@ -59,6 +61,7 @@
     "jsonwebtoken": "^9.0.3",
     "mongodb": "^7.0.0",
     "morgan": "^1.10.1",
+    "swagger-jsdoc": "^6.3.0",
     "swagger-ui-express": "^5.0.1"
   },
   "packageManager": "pnpm@10.6.1+sha512.40ee09af407fa9fbb5fbfb8e1cb40fbb74c0af0c3e10e9224d7b53c7658528615b2c92450e74cfad91e3a2dcafe3ce4050d80bda71d757756d2ce2b66213e9a3"

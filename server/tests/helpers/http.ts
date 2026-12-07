@@ -1,5 +1,5 @@
 import express, { type ErrorRequestHandler, type Express, type Router } from 'express';
-import CustomError from '../../errors/CustomError.ts';
+import CustomError from '../../src/errors/CustomError.ts';
 
 export function createApiTestApp(router: Router): Express {
   const app = express();

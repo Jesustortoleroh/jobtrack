@@ -1,20 +1,24 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ObjectId } from 'mongodb';
-import { getDatabase } from '../../../database/index.ts';
+import { getDatabase } from '../../../src/database/index.ts';
+import {
+  validateCreateApplicationBody,
+  validateUpdateApplicationBody,
+} from '../../../src/models/application.schema.ts';
 import {
   createApplication,
   deleteApplication,
   getApplicationById,
   getApplicationsByUserId,
   updateApplication,
-} from '../../../services/application.service.ts';
+} from '../../../src/services/application.service.ts';
 import {
   closeInMemoryMongo,
   createInMemoryMongo,
   type InMemoryMongo,
 } from '../../helpers/mongo.ts';
 
-vi.mock('../../../database/index.ts', () => ({
+vi.mock('../../../src/database/index.ts', () => ({
   getDatabase: vi.fn(),
 }));
 
@@ -69,11 +73,11 @@ beforeEach(async () => {
 describe('application service', () => {
   it('creates an application with defaults and normalized tags', async () => {
     const application = await createApplication(
-      {
+      validateCreateApplicationBody({
         company: '  Acme  ',
         jobTitle: 'Engineer',
         tags: ['typescript', 'typescript', ' ', 'backend'],
-      },
+      }),
       userId,
     );
 
@@ -91,14 +95,15 @@ describe('application service', () => {
     ).resolves.toMatchObject({ userId, company: 'Acme' });
   });
 
-  it('rejects invalid create data and unknown fields', async () => {
-    await expect(createApplication({ jobTitle: 'Engineer' }, userId)).rejects.toMatchObject({
-      statusCode: 400,
-      code: 'ERR_VALID',
-    });
-    await expect(
-      createApplication({ company: 'Acme', jobTitle: 'Engineer', unexpected: true }, userId),
-    ).rejects.toMatchObject({ statusCode: 400, code: 'ERR_VALID' });
+  it('rejects invalid create data and unknown fields', () => {
+    expect(() => validateCreateApplicationBody({ jobTitle: 'Engineer' })).toThrow();
+    expect(() =>
+      validateCreateApplicationBody({
+        company: 'Acme',
+        jobTitle: 'Engineer',
+        unexpected: true,
+      }),
+    ).toThrow();
   });
 
   it('requires a referenced resume to belong to the same user', async () => {
@@ -108,7 +113,11 @@ describe('application service', () => {
 
     await expect(
       createApplication(
-        { company: 'Acme', jobTitle: 'Engineer', resumeId: resumeResult.insertedId.toString() },
+        validateCreateApplicationBody({
+          company: 'Acme',
+          jobTitle: 'Engineer',
+          resumeId: resumeResult.insertedId.toString(),
+        }),
         userId,
       ),
     ).rejects.toMatchObject({ statusCode: 404, code: 'ERR_NF' });
@@ -191,7 +200,7 @@ describe('application service', () => {
 
     const updated = await updateApplication(
       applicationId.toString(),
-      { status: 'interviewing', nextAction: 'Schedule interview' },
+      validateUpdateApplicationBody({ status: 'interviewing', nextAction: 'Schedule interview' }),
       userId,
     );
 
@@ -201,11 +210,13 @@ describe('application service', () => {
       status: 'interviewing',
       nextAction: 'Schedule interview',
     });
+    expect(() => validateUpdateApplicationBody({ unsupported: true })).toThrow();
     await expect(
-      updateApplication(applicationId.toString(), { unsupported: true }, userId),
-    ).rejects.toMatchObject({ statusCode: 400, code: 'ERR_VALID' });
-    await expect(
-      updateApplication(applicationId.toString(), { status: 'offer' }, otherUserId),
+      updateApplication(
+        applicationId.toString(),
+        validateUpdateApplicationBody({ status: 'offer' }),
+        otherUserId,
+      ),
     ).rejects.toMatchObject({ statusCode: 404, code: 'ERR_NF' });
   });
 
