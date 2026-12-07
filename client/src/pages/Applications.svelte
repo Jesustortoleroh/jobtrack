@@ -5,7 +5,12 @@
   import ApplicationForm from '../lib/components/ApplicationForm.svelte';
   import Dialog from '../lib/components/Dialog.svelte';
   import HeaderNav from '../lib/components/navigation/HeaderNav.svelte';
-  import { saveApplication, type ApplicationPayload } from '../lib/applications';
+  import {
+    apiBaseUrl,
+    readApiError,
+    saveApplication,
+    type ApplicationPayload,
+  } from '../lib/applications';
   import { toast } from '../lib/toast';
 
   type ApplicationStatus = 'wishlist' | 'applied' | 'interviewing' | 'offer' | 'closed';
@@ -28,15 +33,16 @@
     { status: 'closed', label: 'Closed' },
   ];
 
-  const apiUrl = `${(
-    import.meta.env.VITE_BACKEND_URL ?? 'http://localhost:3000/api'
-  ).replace(/\/$/, '')}/applications`;
+  const apiUrl = `${apiBaseUrl}/applications`;
 
   let applications = $state<Application[]>([]);
   let isLoading = $state(true);
   let loadError = $state('');
   let isAddDialogOpen = $state(false);
   let isCreating = $state(false);
+  let isUpdatingStatus = $state(false);
+  let draggedApplicationId = $state<string | null>(null);
+  let dragTargetStatus = $state<ApplicationStatus | null>(null);
   // Changing this remounts the form so each new application starts blank.
   let formKey = $state(0);
 
@@ -127,6 +133,81 @@
     }
   }
 
+  function handleDragStart(event: DragEvent, applicationId: string) {
+    if (isUpdatingStatus) {
+      event.preventDefault();
+      return;
+    }
+
+    draggedApplicationId = applicationId;
+    dragTargetStatus = null;
+    event.dataTransfer?.setData('text/plain', applicationId);
+    if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+  }
+
+  function handleDragOver(event: DragEvent, status: ApplicationStatus) {
+    if (!draggedApplicationId || isUpdatingStatus) return;
+
+    event.preventDefault();
+    dragTargetStatus = status;
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+  }
+
+  function handleDragEnd() {
+    draggedApplicationId = null;
+    dragTargetStatus = null;
+  }
+
+  async function handleDrop(event: DragEvent, status: ApplicationStatus) {
+    event.preventDefault();
+    const applicationId = draggedApplicationId;
+    handleDragEnd();
+
+    if (!applicationId || isUpdatingStatus) return;
+
+    const application = applications.find((item) => item._id === applicationId);
+    if (!application || application.status === status) return;
+
+    const previousStatus = application.status;
+    isUpdatingStatus = true;
+    applications = applications.map((item) =>
+      item._id === applicationId ? { ...item, status } : item,
+    );
+
+    try {
+      const response = await fetch(
+        `${apiUrl}/${encodeURIComponent(applicationId)}/status`,
+        {
+          method: 'PATCH',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status }),
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error(
+          await readApiError(response, 'We could not update the application status.'),
+        );
+      }
+
+      const targetColumn = columns.find((column) => column.status === status);
+      toast.success(`Application moved to ${targetColumn?.label ?? status}.`);
+    } catch (error) {
+      applications = applications.map((item) =>
+        item._id === applicationId ? { ...item, status: previousStatus } : item,
+      );
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'We could not update the application status. Please try again.',
+      );
+      console.error('Failed to update application status:', error);
+    } finally {
+      isUpdatingStatus = false;
+    }
+  }
+
   onMount(() => {
     void loadApplications();
   });
@@ -162,7 +243,13 @@
       <div class="board-columns">
         {#each columns as column (column.status)}
           {@const columnApplications = applicationsByStatus[column.status]}
-          <section class="board-column" aria-labelledby={`column-${column.status}`}>
+          <section
+            class="board-column"
+            class:drop-target={dragTargetStatus === column.status}
+            aria-labelledby={`column-${column.status}`}
+            ondragover={(event) => handleDragOver(event, column.status)}
+            ondrop={(event) => void handleDrop(event, column.status)}
+          >
             <header class="column-heading">
               <h2 id={`column-${column.status}`}>{column.label}</h2>
               <span class="count-badge">{columnApplications.length}</span>
@@ -173,8 +260,12 @@
                 {#each columnApplications as application (application._id)}
                   <a
                     class="card-link"
+                    class:dragging={draggedApplicationId === application._id}
                     href={`#/applications/${application._id}`}
-                    aria-label={`${application.company}, ${application.jobTitle}: view details`}
+                    aria-label={`${application.company}, ${application.jobTitle}: view details or drag to change status`}
+                    draggable={!isUpdatingStatus}
+                    ondragstart={(event) => handleDragStart(event, application._id)}
+                    ondragend={handleDragEnd}
                   >
                     <ApplicationCard {application} />
                   </a>
@@ -315,6 +406,13 @@
     width: 260px;
     min-height: 330px;
     flex: 0 0 260px;
+    border-radius: 6px;
+    transition: background-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .board-column.drop-target {
+    background: #ffffff80;
+    box-shadow: inset 0 0 0 2px var(--accent);
   }
 
   .column-heading {
@@ -359,6 +457,15 @@
     border-radius: 5px;
     color: inherit;
     text-decoration: none;
+    cursor: grab;
+  }
+
+  .card-link:active {
+    cursor: grabbing;
+  }
+
+  .card-link.dragging {
+    opacity: 0.45;
   }
 
   .card-link:focus-visible {
