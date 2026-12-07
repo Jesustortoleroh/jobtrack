@@ -2,9 +2,10 @@
   import { onMount } from 'svelte';
   import { push } from 'svelte-spa-router';
   import ApplicationCard from '../lib/components/ApplicationCard.svelte';
+  import ApplicationForm from '../lib/components/ApplicationForm.svelte';
   import Dialog from '../lib/components/Dialog.svelte';
-  import Input from '../lib/components/forms/Input.svelte';
   import HeaderNav from '../lib/components/navigation/HeaderNav.svelte';
+  import { saveApplication, type ApplicationPayload } from '../lib/applications';
   import { toast } from '../lib/toast';
 
   type ApplicationStatus = 'wishlist' | 'applied' | 'interviewing' | 'offer' | 'closed';
@@ -36,9 +37,8 @@
   let loadError = $state('');
   let isAddDialogOpen = $state(false);
   let isCreating = $state(false);
-  let company = $state('');
-  let jobTitle = $state('');
-  let location = $state('');
+  // Changing this remounts the form so each new application starts blank.
+  let formKey = $state(0);
 
   const applicationsByStatus = $derived.by(() => {
     const grouped: Record<ApplicationStatus, Application[]> = {
@@ -104,33 +104,23 @@
     }
   }
 
-  async function createApplication(event: SubmitEvent) {
-    event.preventDefault();
+  function openAddDialog() {
+    formKey += 1;
+    isAddDialogOpen = true;
+  }
+
+  async function createApplication(payload: ApplicationPayload) {
     isCreating = true;
 
     try {
-      const response = await fetch(apiUrl, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          company: company.trim(),
-          jobTitle: jobTitle.trim(),
-          location: location.trim() || null,
-        }),
-      });
-      if (!response.ok) {
-        throw new Error(`Application creation failed (${response.status})`);
-      }
-
-      company = '';
-      jobTitle = '';
-      location = '';
+      await saveApplication(payload);
       isAddDialogOpen = false;
       toast.success('Application added.');
       await loadApplications();
     } catch (error) {
-      toast.error('We could not add this application. Please try again.');
+      toast.error(
+        error instanceof Error ? error.message : 'We could not add this application. Please try again.',
+      );
       console.error('Failed to create application:', error);
     } finally {
       isCreating = false;
@@ -155,7 +145,7 @@
       <h1>Applications</h1>
       <p class="lede">Keep every opportunity moving forward.</p>
     </div>
-    <button class="add-button" type="button" onclick={() => (isAddDialogOpen = true)}>
+    <button class="add-button" type="button" onclick={openAddDialog}>
       + Add Application
     </button>
   </div>
@@ -181,7 +171,13 @@
             <div class="column-cards">
               {#if columnApplications.length}
                 {#each columnApplications as application (application._id)}
-                  <ApplicationCard {application} />
+                  <a
+                    class="card-link"
+                    href={`#/applications/${application._id}`}
+                    aria-label={`${application.company}, ${application.jobTitle}: view details`}
+                  >
+                    <ApplicationCard {application} />
+                  </a>
                 {/each}
               {:else}
                 <p class="empty-column">No applications yet</p>
@@ -197,14 +193,14 @@
 <Dialog
   id="add-application"
   title="Add application"
-  description="Add the role and company to your board."
+  description="Only company and job title are required. You can fill in the rest later."
   bind:open={isAddDialogOpen}
+  closeOnBackdrop={!isCreating}
+  closeOnEscape={!isCreating}
 >
-  <form id="application-form" class="application-form" onsubmit={createApplication}>
-    <Input id="company" label="Company" bind:value={company} required disabled={isCreating} />
-    <Input id="job-title" label="Job title" bind:value={jobTitle} required disabled={isCreating} />
-    <Input id="location" label="Location" bind:value={location} disabled={isCreating} />
-  </form>
+  {#key formKey}
+    <ApplicationForm id="add-application-form" submitting={isCreating} onsubmit={createApplication} />
+  {/key}
 
   {#snippet footer()}
     <div class="dialog-actions">
@@ -219,7 +215,7 @@
       <button
         class="add-button"
         type="submit"
-        form="application-form"
+        form="add-application-form"
         disabled={isCreating}
       >
         {isCreating ? 'Adding…' : 'Add application'}
@@ -358,6 +354,18 @@
     min-height: 260px;
   }
 
+  .card-link {
+    display: block;
+    border-radius: 5px;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .card-link:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
   .empty-column {
     display: grid;
     min-height: 110px;
@@ -386,11 +394,6 @@
     border-radius: 3px;
     background: #fff;
     cursor: pointer;
-  }
-
-  .application-form {
-    display: grid;
-    gap: 18px;
   }
 
   .dialog-actions {

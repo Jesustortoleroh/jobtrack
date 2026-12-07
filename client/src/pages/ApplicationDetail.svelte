@@ -1,23 +1,18 @@
 <script lang="ts">
   import { push } from 'svelte-spa-router';
+  import ApplicationForm from '../lib/components/ApplicationForm.svelte';
+  import Dialog from '../lib/components/Dialog.svelte';
   import HeaderNav from '../lib/components/navigation/HeaderNav.svelte';
+  import {
+    saveApplication,
+    type Application as ApplicationRecord,
+    type ApplicationPayload,
+  } from '../lib/applications';
   import { toast } from '../lib/toast';
 
   type RelatedEvent = { _id: string; title: string; startsAt: string };
   type RelatedNote = { _id: string; body: string; createdAt: string };
-  type Application = {
-    _id: string;
-    company: string;
-    jobTitle: string;
-    status?: string;
-    priority?: string;
-    location?: string | null;
-    workArrangement?: string | null;
-    postingUrl?: string | null;
-    description?: string | null;
-    dateApplied?: string | null;
-    nextAction?: string | null;
-    nextActionAt?: string | null;
+  type Application = ApplicationRecord & {
     related?: { events?: RelatedEvent[]; notes?: RelatedNote[] };
   };
 
@@ -26,6 +21,10 @@
   let isLoading = $state(true);
   let hasLoadError = $state(false);
   let loadedId = '';
+  let isEditDialogOpen = $state(false);
+  let isSaving = $state(false);
+  // Changing this remounts the form so it always starts from the saved values.
+  let editFormKey = $state(0);
 
   const baseUrl = () =>
     (import.meta.env.VITE_BACKEND_URL ?? 'http://localhost:3000/api').replace(/\/$/, '');
@@ -57,6 +56,31 @@
     const id = params.id;
     if (id && id !== loadedId) void loadApplication(id);
   });
+
+  function openEditDialog() {
+    editFormKey += 1;
+    isEditDialogOpen = true;
+  }
+
+  async function updateApplication(payload: ApplicationPayload) {
+    if (!application) return;
+    isSaving = true;
+
+    try {
+      const saved = await saveApplication(payload, application._id);
+      // The update response has no related events/notes, so keep the ones already loaded.
+      application = { ...application, ...saved };
+      isEditDialogOpen = false;
+      toast.success('Application updated.');
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : 'We could not save your changes. Please try again.',
+      );
+      console.error('Failed to update application:', error);
+    } finally {
+      isSaving = false;
+    }
+  }
 
   function navigate(path: string) {
     void push(path);
@@ -97,7 +121,10 @@
         <h1>{application.jobTitle}</h1>
         <p class="company-name">{application.company}</p>
       </div>
-      <span class="status">{application.status ?? 'wishlist'}</span>
+      <div class="heading-actions">
+        <span class="status">{application.status ?? 'wishlist'}</span>
+        <button class="secondary-button" type="button" onclick={openEditDialog}>Edit</button>
+      </div>
     </section>
 
     <div class="details-grid">
@@ -150,6 +177,42 @@
   {/if}
 </main>
 
+<Dialog
+  id="edit-application"
+  title="Edit application"
+  description={application ? `${application.company} — ${application.jobTitle}` : undefined}
+  bind:open={isEditDialogOpen}
+  closeOnBackdrop={!isSaving}
+  closeOnEscape={!isSaving}
+>
+  {#key editFormKey}
+    {#if application}
+      <ApplicationForm
+        id="edit-application-form"
+        initial={application}
+        submitting={isSaving}
+        onsubmit={updateApplication}
+      />
+    {/if}
+  {/key}
+
+  {#snippet footer()}
+    <div class="dialog-actions">
+      <button
+        class="secondary-button"
+        type="button"
+        onclick={() => (isEditDialogOpen = false)}
+        disabled={isSaving}
+      >
+        Cancel
+      </button>
+      <button class="primary-button" type="submit" form="edit-application-form" disabled={isSaving}>
+        {isSaving ? 'Saving…' : 'Save changes'}
+      </button>
+    </div>
+  {/snippet}
+</Dialog>
+
 <style>
   .details-page { width: min(1050px, calc(100% - 64px)); margin: 0 auto; padding: 40px 0 100px; }
   .back-link { padding: 0; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; }
@@ -160,7 +223,15 @@
   .eyebrow span { width: 28px; height: 1px; background: var(--accent); }
   h1 { margin: 0; font: 600 clamp(34px, 5vw, 52px)/1.08 'Manrope', sans-serif; letter-spacing: -2px; }
   .company-name { margin: 8px 0 0; color: var(--muted); }
-  .status { margin-left: auto; padding: 8px 12px; border-radius: 20px; background: var(--cream); color: var(--green); font-size: 12px; text-transform: capitalize; }
+  .heading-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+  .secondary-button, .primary-button { min-height: 40px; padding: 0 16px; border-radius: 3px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .secondary-button { border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  .secondary-button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-dark); }
+  .primary-button { border: 0; background: var(--accent); color: #fff; }
+  .primary-button:hover:not(:disabled) { background: var(--accent-dark); }
+  .secondary-button:disabled, .primary-button:disabled { cursor: wait; opacity: .6; }
+  .dialog-actions { display: flex; justify-content: flex-end; gap: 10px; }
+  .status { padding: 8px 12px; border-radius: 20px; background: var(--cream); color: var(--green); font-size: 12px; text-transform: capitalize; }
   .details-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .panel, .status-panel { padding: 24px; border: 1px solid var(--line); border-radius: 5px; background: #fff; }
   .panel h2 { margin: 0 0 20px; font: 600 19px 'Manrope', sans-serif; letter-spacing: -.5px; }
@@ -178,7 +249,7 @@
   @media (max-width: 700px) {
     .details-page { width: calc(100% - 36px); padding-top: 30px; }
     .application-heading { align-items: flex-start; flex-wrap: wrap; }
-    .status { margin-left: 0; }
+    .heading-actions { margin-left: 0; }
     .details-grid, dl { grid-template-columns: 1fr; }
   }
 </style>
