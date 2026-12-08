@@ -250,3 +250,32 @@ export async function saveApplication(
   const result = (await response.json()) as { data: Application };
   return result.data;
 }
+
+export async function fetchApplications(): Promise<Application[]> {
+  const applications: Application[] = [];
+  let page = 1;
+  let totalPages = 1;
+
+  do {
+    const response = await fetch(`${apiBaseUrl}/applications?page=${page}&limit=100`, {
+      credentials: 'include',
+    });
+    if (!response.ok) {
+      throw new Error(await readApiError(response, 'We could not load applications.'));
+    }
+
+    const result = (await response.json()) as {
+      data: Application[];
+      pagination?: { pages: number };
+    };
+    if (!Array.isArray(result.data)) {
+      throw new Error('Applications response did not contain an application list.');
+    }
+
+    applications.push(...result.data);
+    totalPages = result.pagination?.pages ?? page;
+    page += 1;
+  } while (page <= totalPages);
+
+  return applications;
+}
