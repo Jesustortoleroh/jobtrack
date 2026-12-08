@@ -1,19 +1,32 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import HeaderNav from "../lib/components/navigation/HeaderNav.svelte";
-  import Dialog from "../lib/components/Dialog.svelte";
-  import Input from "../lib/components/forms/Input.svelte";
-  import Textarea from "../lib/components/forms/Textarea.svelte";
-  import { authClient } from "../lib/auth-client";
-  import { toast } from "../lib/toast";
+  import { push } from "svelte-spa-router";
+  import HeaderNav from "../../../lib/components/navigation/HeaderNav.svelte";
+  import Dialog from "../../../lib/components/ui/Dialog.svelte";
+  import Input from "../../../lib/components/forms/Input.svelte";
+  import Textarea from "../../../lib/components/forms/Textarea.svelte";
+  import { authClient } from "../../../lib/auth-client";
+  import { toast } from "../../../lib/toast";
+
+  function navigate(path: string) {
+    const destination =
+      path === "/signin" ? "/login" : path === "/signup" ? "/register" : path;
+    void push(destination);
+  }
 
   let {
-    contactId,
-    onNavigate,
+    params = {},
+    id = "",
+    contactId: suppliedContactId = "",
+    onNavigate = navigate,
   }: {
-    contactId: string;
-    onNavigate: (path: string) => void;
+    params?: Record<string, string>;
+    id?: string;
+    contactId?: string;
+    onNavigate?: (path: string) => void;
   } = $props();
+
+  const contactId = $derived(id || suppliedContactId || params.id || "");
 
   type Application = {
     _id: string;

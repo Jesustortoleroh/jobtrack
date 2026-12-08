@@ -1,6 +1,6 @@
 <script lang="ts">
   import { fly } from 'svelte/transition';
-  import { toast, toasts, type ToastVariant } from '../toast';
+  import { toast, toasts, type ToastVariant } from '../../toast';
 
   const labels: Record<ToastVariant, string> = {
     info: 'Information',

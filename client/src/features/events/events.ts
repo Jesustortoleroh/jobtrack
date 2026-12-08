@@ -1,4 +1,4 @@
-import { apiBaseUrl, readApiError } from './applications';
+import { apiBaseUrl, readApiError } from '../applications/applications';
 
 export type EventType = 'phone_screen' | 'interview' | 'assessment' | 'follow_up' | 'other';
 

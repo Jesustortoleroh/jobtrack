@@ -1,17 +1,17 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { push } from 'svelte-spa-router';
-  import ApplicationCard from '../lib/components/ApplicationCard.svelte';
-  import ApplicationForm from '../lib/components/ApplicationForm.svelte';
-  import Dialog from '../lib/components/Dialog.svelte';
-  import HeaderNav from '../lib/components/navigation/HeaderNav.svelte';
+  import ApplicationCard from '../components/ApplicationCard.svelte';
+  import ApplicationForm from '../components/ApplicationForm.svelte';
+  import Dialog from '../../../lib/components/ui/Dialog.svelte';
+  import HeaderNav from '../../../lib/components/navigation/HeaderNav.svelte';
   import {
     apiBaseUrl,
     readApiError,
     saveApplication,
     type ApplicationPayload,
-  } from '../lib/applications';
-  import { toast } from '../lib/toast';
+  } from '../applications';
+  import { toast } from '../../../lib/toast';
 
   type ApplicationStatus = 'wishlist' | 'applied' | 'interviewing' | 'offer' | 'closed';
 

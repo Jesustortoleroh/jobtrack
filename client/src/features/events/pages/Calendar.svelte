@@ -1,13 +1,13 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { push } from 'svelte-spa-router';
-  import type { Application } from '../lib/applications';
-  import { fetchApplications } from '../lib/applications';
-  import Dialog from '../lib/components/Dialog.svelte';
-  import EventForm from '../lib/components/EventForm.svelte';
-  import HeaderNav from '../lib/components/navigation/HeaderNav.svelte';
-  import { toast } from '../lib/toast';
-  import { deleteEvent, fetchEvents, saveEvent, type EventSubmission, type JobEvent } from '../lib/events';
+  import type { Application } from '../../applications/applications';
+  import { fetchApplications } from '../../applications/applications';
+  import Dialog from '../../../lib/components/ui/Dialog.svelte';
+  import EventForm from '../components/EventForm.svelte';
+  import HeaderNav from '../../../lib/components/navigation/HeaderNav.svelte';
+  import { toast } from '../../../lib/toast';
+  import { deleteEvent, fetchEvents, saveEvent, type EventSubmission, type JobEvent } from '../events';
 
   let events = $state<JobEvent[]>([]);
   let applications = $state<Application[]>([]);

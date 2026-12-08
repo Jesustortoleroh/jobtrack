@@ -1,13 +1,24 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import HeaderNav from "../lib/components/navigation/HeaderNav.svelte";
-  import Dialog from "../lib/components/Dialog.svelte";
-  import Input from "../lib/components/forms/Input.svelte";
-  import Textarea from "../lib/components/forms/Textarea.svelte";
-  import { authClient } from "../lib/auth-client";
-  import { toast } from "../lib/toast";
+  import { push } from "svelte-spa-router";
+  import HeaderNav from "../../../lib/components/navigation/HeaderNav.svelte";
+  import Dialog from "../../../lib/components/ui/Dialog.svelte";
+  import Input from "../../../lib/components/forms/Input.svelte";
+  import Textarea from "../../../lib/components/forms/Textarea.svelte";
+  import { authClient } from "../../../lib/auth-client";
+  import { toast } from "../../../lib/toast";
 
-  let { onNavigate }: { onNavigate: (path: string) => void } = $props();
+  function navigate(path: string) {
+    const destination =
+      path === "/signin" ? "/login" : path === "/signup" ? "/register" : path;
+    void push(destination);
+  }
+
+  let {
+    onNavigate = navigate,
+  }: {
+    onNavigate?: (path: string) => void;
+  } = $props();
 
   type Contact = {
     _id: string;

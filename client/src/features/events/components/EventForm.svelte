@@ -1,9 +1,9 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
-  import Input from './forms/Input.svelte';
-  import Select from './forms/Select.svelte';
-  import Textarea from './forms/Textarea.svelte';
-  import type { Application } from '../applications';
+  import Input from '../../../lib/components/forms/Input.svelte';
+  import Select from '../../../lib/components/forms/Select.svelte';
+  import Textarea from '../../../lib/components/forms/Textarea.svelte';
+  import type { Application } from '../../applications/applications';
   import {
     type EventPayload,
     type EventSubmission,

@@ -1,16 +1,16 @@
 <script lang="ts">
   import { push } from 'svelte-spa-router';
-  import ApplicationForm from '../lib/components/ApplicationForm.svelte';
-  import Dialog from '../lib/components/Dialog.svelte';
-  import EventForm from '../lib/components/EventForm.svelte';
-  import HeaderNav from '../lib/components/navigation/HeaderNav.svelte';
+  import ApplicationForm from '../components/ApplicationForm.svelte';
+  import Dialog from '../../../lib/components/ui/Dialog.svelte';
+  import EventForm from '../../events/components/EventForm.svelte';
+  import HeaderNav from '../../../lib/components/navigation/HeaderNav.svelte';
   import {
     saveApplication,
     type Application as ApplicationRecord,
     type ApplicationPayload,
-  } from '../lib/applications';
-  import { deleteEvent, saveEvent, type EventSubmission, type JobEvent } from '../lib/events';
-  import { toast } from '../lib/toast';
+  } from '../applications';
+  import { deleteEvent, saveEvent, type EventSubmission, type JobEvent } from '../../events/events';
+  import { toast } from '../../../lib/toast';
 
   type RelatedNote = { _id: string; body: string; createdAt: string };
   type Application = ApplicationRecord & {
