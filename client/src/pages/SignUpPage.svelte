@@ -1,5 +1,6 @@
 <script lang="ts">
   import Input from '../lib/components/forms/Input.svelte';
+  import GoogleSignInButton from '../lib/components/GoogleSignInButton.svelte';
   import { authClient } from '../lib/auth-client';
   import { toast } from '../lib/toast';
 
@@ -85,6 +86,8 @@
         {/if}
       </button>
     </form>
+
+    <GoogleSignInButton onError={(message) => (errorMessage = message)} disabled={isSubmitting} />
 
     <p class="auth-switch">Already have an account? <a href="/signin" onclick={navigateToSignIn}>Sign in</a></p>
   </section>
