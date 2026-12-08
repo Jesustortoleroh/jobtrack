@@ -210,6 +210,11 @@
 
   onMount(() => {
     void loadApplications();
+
+    const [, query = ''] = window.location.hash.split('?');
+    if (new URLSearchParams(query).get('add') === 'true') {
+      openAddDialog();
+    }
   });
 </script>
 

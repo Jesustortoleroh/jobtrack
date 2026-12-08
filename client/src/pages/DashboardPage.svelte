@@ -128,13 +128,22 @@
           The few things worth your attention, gathered in one place.
         </p>
       </div>
-      <button
-        class="primary-button"
-        type="button"
-        onclick={() => onNavigate("/applications")}
-      >
-        View applications <span aria-hidden="true">↗</span>
-      </button>
+      <div class="intro-actions">
+        <button
+          class="primary-button"
+          type="button"
+          onclick={() => onNavigate("/applications?add=true")}
+        >
+          + Add application
+        </button>
+        <button
+          class="secondary-button"
+          type="button"
+          onclick={() => onNavigate("/applications")}
+        >
+          View applications <span aria-hidden="true">↗</span>
+        </button>
+      </div>
     </section>
     {#if isLoading}
       <div class="loading-panel" aria-live="polite">
@@ -354,6 +363,24 @@
   }
   .primary-button:hover {
     background: var(--accent-dark);
+  }
+  .intro-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .secondary-button {
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    cursor: pointer;
+    padding: 14px 18px;
+    background: transparent;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .secondary-button:hover {
+    border-color: var(--ink);
   }
   .summary-grid {
     display: grid;
@@ -615,7 +642,9 @@
       display: block;
       margin-bottom: 40px;
     }
-    .intro .primary-button {
+    .intro-actions {
+      width: 100%;
+      flex-wrap: wrap;
       margin-top: 28px;
     }
     .summary-card {
