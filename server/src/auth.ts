@@ -15,8 +15,19 @@ if (Boolean(googleClientId) !== Boolean(googleClientSecret)) {
 }
 
 export const auth = betterAuth({
+  // Provide the base URL for production redirects and cookies
+  baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:3000',
+  
   database: mongodbAdapter(db),
-  trustedOrigins: [process.env.CLIENT_URL || 'http://localhost:5173'],
+  
+  //  Explicitly allow local development, Netlify production, and Render preview
+  trustedOrigins: [
+    'http://localhost:5173',
+    'https://jobtrack-client.netlify.app',
+    'https://jobtrack-client-7xtj.onrender.com', 
+    process.env.CLIENT_URL || 'http://localhost:5173', 
+  ],
+  
   socialProviders:
     googleClientId && googleClientSecret
       ? {
@@ -26,8 +37,10 @@ export const auth = betterAuth({
           },
         }
       : undefined,
+      
   advanced: {
     defaultCookieAttributes: {
+      // For cross-site (Netlify -> Render), we need SameSite=None and Secure=true
       sameSite: useCrossSiteCookies ? 'none' : 'lax',
       secure: useCrossSiteCookies,
     },
