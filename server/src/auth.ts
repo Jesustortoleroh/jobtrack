@@ -7,10 +7,25 @@ import type { NextFunction, Request, Response } from 'express';
 // We get the database instance that was already initialized in app.ts
 const db = getDatabase();
 const useCrossSiteCookies = process.env.CLIENT_URL?.startsWith('https://') ?? false;
+const googleClientId = process.env.GOOGLE_CLIENT_ID;
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
+
+if (Boolean(googleClientId) !== Boolean(googleClientSecret)) {
+  throw new Error('GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must both be configured');
+}
 
 export const auth = betterAuth({
   database: mongodbAdapter(db),
   trustedOrigins: [process.env.CLIENT_URL || 'http://localhost:5173'],
+  socialProviders:
+    googleClientId && googleClientSecret
+      ? {
+          google: {
+            clientId: googleClientId,
+            clientSecret: googleClientSecret,
+          },
+        }
+      : undefined,
   advanced: {
     defaultCookieAttributes: {
       sameSite: useCrossSiteCookies ? 'none' : 'lax',
