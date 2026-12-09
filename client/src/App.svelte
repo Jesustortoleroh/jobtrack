@@ -1,7 +1,7 @@
 <script lang="ts">
   import Router, { push, router } from 'svelte-spa-router';
   import { readable } from 'svelte/store';
-  import Toaster from './lib/components/Toaster.svelte';
+  import Toaster from './lib/components/ui/Toaster.svelte';
   import { authClient } from './lib/auth-client';
   import { routes } from './routes';
 
@@ -33,7 +33,12 @@
     const isProtectedRoute =
       path === '/dashboard' ||
       path === '/applications' ||
-      /^\/applications\/[^/]+$/.test(path);
+      /^\/applications\/[^/]+$/.test(path) ||
+      path === '/contacts' ||
+      /^\/contacts\/[^/]+$/.test(path) ||
+      path === '/calendar' ||
+      path === '/resumes' ||
+      path === '/profile';
 
     if (isAuthenticated && isAuthRoute) {
       void push('/dashboard');

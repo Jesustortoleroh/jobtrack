@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte';
-  import DateInput from './forms/DateInput.svelte';
-  import Input from './forms/Input.svelte';
-  import Select from './forms/Select.svelte';
-  import Textarea from './forms/Textarea.svelte';
+  import DateInput from '../../../lib/components/forms/DateInput.svelte';
+  import Input from '../../../lib/components/forms/Input.svelte';
+  import Select from '../../../lib/components/forms/Select.svelte';
+  import Textarea from '../../../lib/components/forms/Textarea.svelte';
   import {
     apiBaseUrl,
     priorityOptions,

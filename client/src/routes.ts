@@ -42,27 +42,35 @@ export const routes: RouteDefinition = {
     conditions: [requireAnonymous],
   }),
   '/dashboard': wrap({
-    asyncComponent: () => import('./pages/Dashboard.svelte'),
+    asyncComponent: () => import('./features/dashboard/pages/Dashboard.svelte'),
     conditions: [requireAuthentication],
   }),
   '/applications': wrap({
-    asyncComponent: () => import('./pages/Applications.svelte'),
+    asyncComponent: () => import('./features/applications/pages/Applications.svelte'),
     conditions: [requireAuthentication],
   }),
   '/applications/:id': wrap({
-    asyncComponent: () => import('./pages/ApplicationDetail.svelte'),
+    asyncComponent: () => import('./features/applications/pages/ApplicationDetail.svelte'),
     conditions: [requireAuthentication],
   }),
   '/contacts': wrap({
-    asyncComponent: () => import('./pages/ContactsRoute.svelte'),
+    asyncComponent: () => import('./features/contacts/pages/Contacts.svelte'),
     conditions: [requireAuthentication],
   }),
   '/contacts/:id': wrap({
-    asyncComponent: () => import('./pages/ContactDetailsRoute.svelte'),
+    asyncComponent: () => import('./features/contacts/pages/ContactDetail.svelte'),
     conditions: [requireAuthentication],
   }),
   '/calendar': wrap({
-    asyncComponent: () => import('./pages/CalendarPage.svelte'),
+    asyncComponent: () => import('./features/events/pages/Calendar.svelte'),
+    conditions: [requireAuthentication],
+  }),
+  '/resumes': wrap({
+    asyncComponent: () => import('./features/resumes/pages/Resumes.svelte'),
+    conditions: [requireAuthentication],
+  }),
+  '/profile': wrap({
+    asyncComponent: () => import('./features/profile/pages/Profile.svelte'),
     conditions: [requireAuthentication],
   }),
   '*': wrap({
