@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { push } from "svelte-spa-router";
   import HeaderNav from "../../../lib/components/navigation/HeaderNav.svelte";
+  import UpcomingEvents from "../../events/components/UpcomingEvents.svelte";
   import { authClient } from "../../../lib/auth-client";
   import { toast } from "../../../lib/toast";
 
@@ -27,13 +28,6 @@
     nextAction?: string | null;
     nextActionAt?: string | null;
   };
-  type Event = {
-    _id: string;
-    title: string;
-    type?: string;
-    startsAt: string;
-    applicationId?: string;
-  };
   type Activity = {
     type: "note" | "event";
     createdAt: string;
@@ -43,7 +37,6 @@
   type Summary = {
     activeCount: number;
     countsByStatus: Record<string, number>;
-    upcomingEvents: Event[];
     overdueActions: Application[];
     recentActivity: Activity[];
   };
@@ -81,18 +74,6 @@
               }
             : { month: "short", day: "numeric" },
         ).format(parsed);
-  };
-  const relative = (value: string) => {
-    const days = Math.round(
-      (new Date(value).getTime() - Date.now()) / 86_400_000,
-    );
-    return days === 0
-      ? "Today"
-      : days === 1
-        ? "Tomorrow"
-        : days === -1
-          ? "Yesterday"
-          : date(value);
   };
   async function loadSummary() {
     isLoading = true;
@@ -211,46 +192,7 @@
             </div>
           </a>
         </article>
-        <article class="panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow"><span></span> Calendar</p>
-              <h2>Coming up</h2>
-            </div>
-            <button
-              class="link-button"
-              type="button"
-              onclick={() => onNavigate("/calendar")}
-            >
-              View calendar ↗
-            </button>
-          </div>
-          {#if summary.upcomingEvents.length}<div class="rows">
-              {#each summary.upcomingEvents.slice(0, 5) as event}<button
-                  class="row event-row"
-                  type="button"
-                  onclick={() =>
-                    onNavigate(`/applications/${event.applicationId ?? ""}`)}
-                >
-                  <span class="date-block">
-                    <strong>{new Date(event.startsAt).getDate()}</strong><small>
-                      {new Intl.DateTimeFormat(undefined, {
-                        month: "short",
-                      }).format(new Date(event.startsAt))}
-                    </small>
-                  </span><span>
-                    <strong>{event.title}</strong><small>
-                      {event.type?.replace("_", " ") ?? "Event"} · {relative(
-                        event.startsAt,
-                      )}
-                    </small>
-                  </span><i>↗</i>
-                </button>{/each}
-            </div>{:else}<div class="empty">
-              <strong>A little breathing room.</strong>
-              <p>No upcoming events yet.</p>
-            </div>{/if}
-        </article>
+        <UpcomingEvents {onNavigate} />
         <article class="panel">
           <div class="panel-heading">
             <div>
@@ -518,24 +460,6 @@
   .row i {
     color: var(--accent);
     font-style: normal;
-  }
-  .date-block {
-    width: 42px;
-    height: 42px;
-    display: grid;
-    place-content: center;
-    flex: 0 0 auto;
-    background: #f0e5df;
-    color: var(--accent-dark);
-    text-align: center;
-  }
-  .date-block strong {
-    font: 600 17px "Manrope";
-    line-height: 1;
-  }
-  .date-block small {
-    font-size: 8px;
-    text-transform: uppercase;
   }
   .dot {
     width: 8px;
