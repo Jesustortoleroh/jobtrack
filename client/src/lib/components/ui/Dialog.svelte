@@ -112,9 +112,9 @@
   }
 
   .dialog-panel {
+    display: flex;
+    flex-direction: column;
     max-height: calc(100vh - 32px);
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
     overflow: hidden;
     background: var(--paper, #f8f7f1);
   }
@@ -175,12 +175,16 @@
   }
 
   .dialog-body {
+    flex: 1 1 auto;
+    min-height: 0;
     padding: 24px;
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   /* Reset the site-wide footer styles in app.css, which are meant for the landing page. */
   footer {
+    flex: 0 0 auto;
     width: auto;
     min-height: 0;
     margin: 0;
@@ -188,6 +192,13 @@
     padding: 18px 24px;
     border-top: 1px solid var(--line);
     background: #ffffff70;
+  }
+
+  :global(.dialog-actions) {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
   }
 
   @media (max-width: 600px) {
@@ -205,6 +216,15 @@
     footer {
       padding-left: 18px;
       padding-right: 18px;
+    }
+
+    :global(.dialog-actions) {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    :global(.dialog-actions > button) {
+      width: 100%;
     }
   }
 </style>
