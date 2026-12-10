@@ -3,7 +3,14 @@
   import { push } from 'svelte-spa-router';
   import ApplicationCard from '../components/ApplicationCard.svelte';
   import ApplicationForm from '../components/ApplicationForm.svelte';
+  import ApplicationFilters from '../components/ApplicationFilters.svelte';
   import ApplicationTable from '../components/ApplicationTable.svelte';
+  import {
+    defaultFilters,
+    filterApplications,
+    sortApplications,
+    type ApplicationFilters as Filters,
+  } from '../applicationFilters';
   import Dialog from '../../../lib/components/ui/Dialog.svelte';
   import HeaderNav from '../../../lib/components/navigation/HeaderNav.svelte';
   import {
@@ -41,6 +48,15 @@
   let formKey = $state(0);
   // Remember the last view the user picked on this device.
   let view = $state<ViewMode>(readSavedView());
+  let filters = $state<Filters>({ ...defaultFilters });
+
+  // What the board and list show after search, filters, and sort are applied.
+  const visibleApplications = $derived(
+    sortApplications(filterApplications(applications, filters), filters.sort),
+  );
+  const isFiltering = $derived(
+    visibleApplications.length !== applications.length || filters.search.trim() !== '',
+  );
 
   function readSavedView(): ViewMode {
     try {
@@ -68,7 +84,7 @@
       closed: [],
     };
 
-    for (const application of applications) {
+    for (const application of visibleApplications) {
       grouped[application.status]?.push(application);
     }
 
@@ -266,58 +282,75 @@
       <p>{loadError}</p>
       <button type="button" onclick={() => void loadApplications()}>Try again</button>
     </div>
-  {:else if view === 'list'}
+  {:else}
     {#if applications.length}
-      <ApplicationTable
+      <ApplicationFilters
+        bind:filters
         {applications}
-        onopen={(applicationId) => navigate(`/applications/${applicationId}`)}
+        shownCount={visibleApplications.length}
       />
+    {/if}
+
+    {#if view === 'list'}
+      {#if visibleApplications.length}
+        <ApplicationTable
+          applications={visibleApplications}
+          onopen={(applicationId) => navigate(`/applications/${applicationId}`)}
+        />
+      {:else if applications.length}
+        <div class="board-message">
+          <p>No applications match your search and filters.</p>
+          <button type="button" onclick={() => (filters = { ...defaultFilters, sort: filters.sort })}>
+            Clear search and filters
+          </button>
+        </div>
+      {:else}
+        <div class="board-message">
+          <p>No applications yet.</p>
+          <button type="button" onclick={openAddDialog}>Add your first application</button>
+        </div>
+      {/if}
     {:else}
-      <div class="board-message">
-        <p>No applications yet.</p>
-        <button type="button" onclick={openAddDialog}>Add your first application</button>
+      <div class="board-scroll" aria-label="Application board">
+        <div class="board-columns">
+          {#each columns as column (column.status)}
+            {@const columnApplications = applicationsByStatus[column.status]}
+            <section
+              class="board-column"
+              class:drop-target={dragTargetStatus === column.status}
+              aria-labelledby={`column-${column.status}`}
+              ondragover={(event) => handleDragOver(event, column.status)}
+              ondrop={(event) => void handleDrop(event, column.status)}
+            >
+              <header class="column-heading">
+                <h2 id={`column-${column.status}`}>{column.label}</h2>
+                <span class="count-badge">{columnApplications.length}</span>
+              </header>
+
+              <div class="column-cards">
+                {#if columnApplications.length}
+                  {#each columnApplications as application (application._id)}
+                    <a
+                      class="card-link"
+                      class:dragging={draggedApplicationId === application._id}
+                      href={`#/applications/${application._id}`}
+                      aria-label={`${application.company}, ${application.jobTitle}: view details or drag to change status`}
+                      draggable={!isUpdatingStatus}
+                      ondragstart={(event) => handleDragStart(event, application._id)}
+                      ondragend={handleDragEnd}
+                    >
+                      <ApplicationCard {application} />
+                    </a>
+                  {/each}
+                {:else}
+                  <p class="empty-column">{isFiltering ? 'No matches' : 'No applications yet'}</p>
+                {/if}
+              </div>
+            </section>
+          {/each}
+        </div>
       </div>
     {/if}
-  {:else}
-    <div class="board-scroll" aria-label="Application board">
-      <div class="board-columns">
-        {#each columns as column (column.status)}
-          {@const columnApplications = applicationsByStatus[column.status]}
-          <section
-            class="board-column"
-            class:drop-target={dragTargetStatus === column.status}
-            aria-labelledby={`column-${column.status}`}
-            ondragover={(event) => handleDragOver(event, column.status)}
-            ondrop={(event) => void handleDrop(event, column.status)}
-          >
-            <header class="column-heading">
-              <h2 id={`column-${column.status}`}>{column.label}</h2>
-              <span class="count-badge">{columnApplications.length}</span>
-            </header>
-
-            <div class="column-cards">
-              {#if columnApplications.length}
-                {#each columnApplications as application (application._id)}
-                  <a
-                    class="card-link"
-                    class:dragging={draggedApplicationId === application._id}
-                    href={`#/applications/${application._id}`}
-                    aria-label={`${application.company}, ${application.jobTitle}: view details or drag to change status`}
-                    draggable={!isUpdatingStatus}
-                    ondragstart={(event) => handleDragStart(event, application._id)}
-                    ondragend={handleDragEnd}
-                  >
-                    <ApplicationCard {application} />
-                  </a>
-                {/each}
-              {:else}
-                <p class="empty-column">No applications yet</p>
-              {/if}
-            </div>
-          </section>
-        {/each}
-      </div>
-    </div>
   {/if}
 </main>
 
