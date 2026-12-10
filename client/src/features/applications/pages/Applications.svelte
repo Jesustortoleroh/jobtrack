@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { push } from 'svelte-spa-router';
+  import { push, replace } from 'svelte-spa-router';
   import ApplicationCard from '../components/ApplicationCard.svelte';
   import ApplicationForm from '../components/ApplicationForm.svelte';
   import Dialog from '../../../lib/components/ui/Dialog.svelte';
@@ -115,11 +115,19 @@
     isAddDialogOpen = true;
   }
 
+  function clearAddQuery() {
+    const [, query = ''] = window.location.hash.split('?');
+    if (new URLSearchParams(query).get('add') === 'true') {
+      void replace('/applications');
+    }
+  }
+
   async function createApplication(payload: ApplicationPayload) {
     isCreating = true;
 
     try {
       await saveApplication(payload);
+      clearAddQuery();
       isAddDialogOpen = false;
       toast.success('Application added.');
       await loadApplications();
@@ -291,6 +299,7 @@
   title="Add application"
   description="Only company and job title are required. You can fill in the rest later."
   bind:open={isAddDialogOpen}
+  onclose={clearAddQuery}
   closeOnBackdrop={!isCreating}
   closeOnEscape={!isCreating}
 >
