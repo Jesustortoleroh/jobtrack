@@ -251,6 +251,18 @@ export async function saveApplication(
   return result.data;
 }
 
+/** Deletes an application. The server also removes its interviews and notes. */
+export async function deleteApplication(applicationId: string): Promise<void> {
+  const response = await fetch(`${apiBaseUrl}/applications/${encodeURIComponent(applicationId)}`, {
+    method: 'DELETE',
+    credentials: 'include',
+  });
+
+  if (!response.ok) {
+    throw new Error(await readApiError(response, 'We could not delete this application.'));
+  }
+}
+
 export async function fetchApplications(): Promise<Application[]> {
   const applications: Application[] = [];
   let page = 1;

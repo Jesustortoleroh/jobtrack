@@ -8,6 +8,7 @@
   import HeaderNav from '../../../lib/components/navigation/HeaderNav.svelte';
   import { fetchContacts, type Contact } from '../../contacts/contacts';
   import {
+    deleteApplication,
     priorityOptions,
     saveApplication,
     statusOptions,
@@ -38,6 +39,8 @@
   let isSaving = $state(false);
   // Changing this remounts the form so it always starts from the saved values.
   let editFormKey = $state(0);
+  let isDeleteDialogOpen = $state(false);
+  let isDeleting = $state(false);
 
   const baseUrl = () =>
     (import.meta.env.VITE_BACKEND_URL ?? 'http://localhost:3000/api').replace(/\/$/, '');
@@ -166,6 +169,25 @@
     }
   }
 
+  async function confirmDelete() {
+    if (!application) return;
+    isDeleting = true;
+
+    try {
+      await deleteApplication(application._id);
+      isDeleteDialogOpen = false;
+      toast.success(`${application.company} — ${application.jobTitle} was deleted.`);
+      navigate('/applications');
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : 'We could not delete this application. Please try again.',
+      );
+      console.error('Failed to delete application:', error);
+    } finally {
+      isDeleting = false;
+    }
+  }
+
   function navigate(path: string) {
     void push(path);
   }
@@ -260,6 +282,9 @@
       </div>
       <div class="heading-actions">
         <button class="secondary-button" type="button" onclick={openEditDialog}>Edit</button>
+        <button class="delete-button" type="button" onclick={() => (isDeleteDialogOpen = true)}>
+          Delete
+        </button>
       </div>
     </section>
 
@@ -406,6 +431,37 @@
   {/snippet}
 </Dialog>
 
+<Dialog
+  id="delete-application"
+  title="Delete this application?"
+  description={application ? `${application.company} — ${application.jobTitle}` : undefined}
+  bind:open={isDeleteDialogOpen}
+  closeOnBackdrop={!isDeleting}
+  closeOnEscape={!isDeleting}
+>
+  <p class="delete-copy">
+    This permanently deletes the application along with its interviews and notes. This can't be
+    undone.
+  </p>
+  <p class="delete-copy muted">Your contacts and resumes are kept.</p>
+
+  {#snippet footer()}
+    <div class="dialog-actions">
+      <button
+        class="secondary-button"
+        type="button"
+        onclick={() => (isDeleteDialogOpen = false)}
+        disabled={isDeleting}
+      >
+        Cancel
+      </button>
+      <button class="danger-button" type="button" onclick={confirmDelete} disabled={isDeleting}>
+        {isDeleting ? 'Deleting…' : 'Delete application'}
+      </button>
+    </div>
+  {/snippet}
+</Dialog>
+
 <style>
   .details-page { width: min(1050px, calc(100% - 64px)); margin: 0 auto; padding: 40px 0 100px; }
   .back-link { padding: 0; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; }
@@ -423,7 +479,13 @@
   .secondary-button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-dark); }
   .primary-button { border: 0; background: var(--accent); color: #fff; }
   .primary-button:hover:not(:disabled) { background: var(--accent-dark); }
-  .secondary-button:disabled, .primary-button:disabled { cursor: wait; opacity: .6; }
+  .delete-button, .danger-button { min-height: 40px; padding: 0 16px; border-radius: 3px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .delete-button { border: 1px solid #bf4c34; background: transparent; color: #a73a24; }
+  .delete-button:hover { background: #a73a24; color: #fff; }
+  .danger-button { border: 0; background: #a73a24; color: #fff; }
+  .danger-button:hover:not(:disabled) { background: #8a2f1d; }
+  .secondary-button:disabled, .primary-button:disabled, .danger-button:disabled { cursor: wait; opacity: .6; }
+  .delete-copy { margin: 0 0 10px; font-size: 14px; line-height: 1.6; }
   .status-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 36px; margin-bottom: 16px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 5px; background: #fff; }
   .status-strip > div { display: flex; align-items: center; gap: 10px; font-size: 14px; }
   .strip-label { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
