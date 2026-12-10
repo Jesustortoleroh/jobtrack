@@ -654,16 +654,36 @@
       justify-content: space-between;
     }
 
+    /* Stack the status columns top to bottom so every column fits the screen. */
     .board-scroll {
-      margin-right: -18px;
+      overflow-x: visible;
       padding: 12px;
-      border-right: 0;
-      border-radius: 6px 0 0 6px;
+    }
+
+    .board-columns {
+      flex-direction: column;
+      gap: 18px;
+      width: 100%;
     }
 
     .board-column {
-      width: min(260px, calc(100vw - 72px));
-      flex-basis: min(260px, calc(100vw - 72px));
+      width: 100%;
+      min-height: 0;
+      flex: 0 0 auto;
+    }
+
+    .column-heading {
+      min-height: 32px;
+      margin-bottom: 8px;
+    }
+
+    .column-cards {
+      min-height: 0;
+    }
+
+    .empty-column {
+      min-height: 0;
+      padding: 12px;
     }
   }
 </style>
