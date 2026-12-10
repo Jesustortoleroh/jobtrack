@@ -17,6 +17,7 @@ import notesRoutes from './routes/notes.routes.ts';
 import eventsRoutes from './routes/events.routes.ts';
 import contactsRoutes from './routes/contacts.routes.ts';
 import resumeRoutes from './routes/resumes.routes.ts';
+import userRoutes from './routes/users.routes.ts';
 import EntityNotFoundError from './errors/EntityNotFoundError.ts';
 import { globalErrorHandler } from './middleware/error.middleware.ts';
 
@@ -70,6 +71,7 @@ app.use('/api', notesRoutes);
 app.use('/api', eventsRoutes);
 app.use('/api', contactsRoutes);
 app.use('/api/resumes', resumeRoutes);
+app.use('/api/users', userRoutes);
 
 app.get('/', (_req, res) => {
   res.status(200).json({
