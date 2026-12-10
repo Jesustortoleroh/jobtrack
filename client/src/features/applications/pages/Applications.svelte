@@ -3,27 +3,21 @@
   import { push, replace } from 'svelte-spa-router';
   import ApplicationCard from '../components/ApplicationCard.svelte';
   import ApplicationForm from '../components/ApplicationForm.svelte';
+  import ApplicationTable from '../components/ApplicationTable.svelte';
   import Dialog from '../../../lib/components/ui/Dialog.svelte';
   import HeaderNav from '../../../lib/components/navigation/HeaderNav.svelte';
   import {
     apiBaseUrl,
     readApiError,
     saveApplication,
+    type Application,
     type ApplicationPayload,
+    type ApplicationStatus,
   } from '../applications';
   import { toast } from '../../../lib/toast';
 
-  type ApplicationStatus = 'wishlist' | 'applied' | 'interviewing' | 'offer' | 'closed';
-
-  type Application = {
-    _id: string;
-    company: string;
-    jobTitle: string;
-    status: ApplicationStatus;
-    location?: string | null;
-    nextAction?: string | null;
-    nextActionAt?: string | null;
-  };
+  type ViewMode = 'board' | 'list';
+  const viewStorageKey = 'jobtrack:applications-view';
 
   const columns: { status: ApplicationStatus; label: string }[] = [
     { status: 'wishlist', label: 'Wishlist' },
@@ -45,6 +39,25 @@
   let dragTargetStatus = $state<ApplicationStatus | null>(null);
   // Changing this remounts the form so each new application starts blank.
   let formKey = $state(0);
+  // Remember the last view the user picked on this device.
+  let view = $state<ViewMode>(readSavedView());
+
+  function readSavedView(): ViewMode {
+    try {
+      return localStorage.getItem(viewStorageKey) === 'list' ? 'list' : 'board';
+    } catch {
+      return 'board';
+    }
+  }
+
+  function setView(next: ViewMode) {
+    view = next;
+    try {
+      localStorage.setItem(viewStorageKey, next);
+    } catch {
+      // Storage can be blocked (private mode); the view still switches for this visit.
+    }
+  }
 
   const applicationsByStatus = $derived.by(() => {
     const grouped: Record<ApplicationStatus, Application[]> = {
@@ -239,9 +252,19 @@
       <h1>Applications</h1>
       <p class="lede">Keep every opportunity moving forward.</p>
     </div>
-    <button class="add-button" type="button" onclick={openAddDialog}>
-      + Add Application
-    </button>
+    <div class="heading-actions">
+      <div class="view-toggle" role="group" aria-label="View applications as">
+        <button type="button" aria-pressed={view === 'board'} onclick={() => setView('board')}>
+          Board
+        </button>
+        <button type="button" aria-pressed={view === 'list'} onclick={() => setView('list')}>
+          List
+        </button>
+      </div>
+      <button class="add-button" type="button" onclick={openAddDialog}>
+        + Add Application
+      </button>
+    </div>
   </div>
 
   {#if isLoading}
@@ -251,6 +274,18 @@
       <p>{loadError}</p>
       <button type="button" onclick={() => void loadApplications()}>Try again</button>
     </div>
+  {:else if view === 'list'}
+    {#if applications.length}
+      <ApplicationTable
+        {applications}
+        onopen={(applicationId) => navigate(`/applications/${applicationId}`)}
+      />
+    {:else}
+      <div class="board-message">
+        <p>No applications yet.</p>
+        <button type="button" onclick={openAddDialog}>Add your first application</button>
+      </div>
+    {/if}
   {:else}
     <div class="board-scroll" aria-label="Application board">
       <div class="board-columns">
@@ -372,6 +407,47 @@
     margin: 12px 0 0;
     color: var(--muted);
     font-size: 14px;
+  }
+
+  .heading-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .view-toggle {
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: #fff;
+  }
+
+  .view-toggle button {
+    min-height: 36px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .view-toggle button:hover {
+    color: var(--ink);
+  }
+
+  .view-toggle button[aria-pressed='true'] {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .view-toggle button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 1px;
   }
 
   .add-button {
@@ -509,6 +585,10 @@
     text-align: center;
   }
 
+  .board-message p {
+    margin: 0 0 14px;
+  }
+
   .board-message button {
     padding: 10px 14px;
     border: 1px solid var(--line);
@@ -543,6 +623,11 @@
     .page-heading {
       align-items: flex-start;
       flex-direction: column;
+    }
+
+    .heading-actions {
+      width: 100%;
+      justify-content: space-between;
     }
 
     .board-scroll {
