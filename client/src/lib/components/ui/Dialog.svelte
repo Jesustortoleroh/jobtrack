@@ -179,7 +179,12 @@
     overflow-y: auto;
   }
 
+  /* Reset the site-wide footer styles in app.css, which are meant for the landing page. */
   footer {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    display: block;
     padding: 18px 24px;
     border-top: 1px solid var(--line);
     background: #ffffff70;
