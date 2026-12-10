@@ -225,6 +225,9 @@ describe('application service', () => {
     const otherApplicationId = await insertApplication({ userId: otherUserId });
     await database().collection('events').insertOne({ userId, applicationId, title: 'Interview' });
     await database().collection('notes').insertOne({ userId, applicationId, body: 'Follow up' });
+    const { insertedId: contactId } = await database()
+      .collection('contacts')
+      .insertOne({ userId, name: 'Sam Lee', applicationIds: [applicationId, otherApplicationId] });
 
     await deleteApplication(applicationId.toString(), userId);
 
@@ -238,6 +241,10 @@ describe('application service', () => {
     await expect(
       database().collection('applications').findOne({ _id: otherApplicationId }),
     ).resolves.toMatchObject({ userId: otherUserId });
+    // The contact is kept, with only the deleted application unlinked.
+    await expect(
+      database().collection('contacts').findOne({ _id: contactId }),
+    ).resolves.toMatchObject({ name: 'Sam Lee', applicationIds: [otherApplicationId] });
     await expect(deleteApplication(applicationId.toString(), userId)).rejects.toMatchObject({
       statusCode: 404,
       code: 'ERR_NF',

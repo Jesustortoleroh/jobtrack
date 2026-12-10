@@ -183,6 +183,10 @@ export async function deleteApplication(id: string, userId: string): Promise<voi
   await Promise.all([
     db.collection('events').deleteMany({ applicationId: _id, userId }),
     db.collection('notes').deleteMany({ applicationId: _id, userId }),
+    // Contacts stay, but they should no longer point at the deleted application.
+    db
+      .collection<{ userId: string; applicationIds: ObjectId[] }>('contacts')
+      .updateMany({ applicationIds: _id, userId }, { $pull: { applicationIds: _id } }),
     db.collection('applications').deleteOne({ _id, userId }),
   ]);
 }
