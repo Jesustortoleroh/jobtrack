@@ -23,7 +23,9 @@
   let currentPassword = $state('');
   let newPassword = $state('');
   let confirmPassword = $state('');
-  let passwordError = $state('');
+  let passwordError = $derived(
+    confirmPassword && newPassword !== confirmPassword ? 'New passwords do not match.' : '',
+  );
   let isSavingProfile = $state(false);
   let isChangingPassword = $state(false);
   let isSigningOut = $state(false);
@@ -82,6 +84,7 @@
 
   async function handleProfileSubmit(event: SubmitEvent) {
     event.preventDefault();
+    if (isSavingProfile) return;
     const name = profileName.trim();
     const email = profileEmail.trim();
 
@@ -119,10 +122,9 @@
 
   async function handlePasswordSubmit(event: SubmitEvent) {
     event.preventDefault();
-    passwordError = '';
+    if (isChangingPassword) return;
 
     if (newPassword !== confirmPassword) {
-      passwordError = 'New passwords do not match.';
       toast.error(passwordError);
       return;
     }
@@ -227,22 +229,37 @@
               disabled={isSavingProfile}
               bind:value={profileName}
             />
-            <Input
-              id="profile-email"
-              label="Email address"
-              type="email"
-              autocomplete="email"
-              required
-              disabled={isSavingProfile}
-              bind:value={profileEmail}
-            />
+            <div class="email-field">
+              <Input
+                id="profile-email"
+                label="Email address"
+                type="email"
+                autocomplete="email"
+                required
+                disabled
+                bind:value={profileEmail}
+              />
+              <p class="field-hint">Email changes require verification (coming soon).</p>
+            </div>
             <div class="form-actions">
-              <button class="primary-button" type="submit" disabled={isSavingProfile}>
-                {isSavingProfile ? 'Saving…' : 'Save profile'}
+              <button
+                class="primary-button"
+                type="submit"
+                disabled={isSavingProfile}
+                aria-busy={isSavingProfile}
+              >
+                {#if isSavingProfile}
+                  <span class="spinner" aria-hidden="true"></span>
+                  <span>Saving…</span>
+                {:else}
+                  Save profile
+                {/if}
               </button>
             </div>
           </form>
         </section>
+
+        <hr class="section-divider" aria-hidden="true" />
 
         <section class="settings-card" aria-labelledby="password-title">
           <div class="card-heading">
@@ -266,6 +283,7 @@
               label="New password"
               type="password"
               autocomplete="new-password"
+              minlength={8}
               required
               disabled={isChangingPassword}
               bind:value={newPassword}
@@ -281,8 +299,18 @@
               bind:value={confirmPassword}
             />
             <div class="form-actions">
-              <button class="primary-button" type="submit" disabled={isChangingPassword}>
-                {isChangingPassword ? 'Updating…' : 'Update password'}
+              <button
+                class="primary-button"
+                type="submit"
+                disabled={isChangingPassword}
+                aria-busy={isChangingPassword}
+              >
+                {#if isChangingPassword}
+                  <span class="spinner" aria-hidden="true"></span>
+                  <span>Updating…</span>
+                {:else}
+                  Update password
+                {/if}
               </button>
             </div>
           </form>
@@ -426,6 +454,13 @@
     gap: 20px;
   }
 
+  .section-divider {
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+
   .settings-card {
     padding: 26px;
   }
@@ -450,6 +485,18 @@
     gap: 18px;
   }
 
+  .email-field {
+    display: grid;
+    gap: 7px;
+  }
+
+  .field-hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
   .form-actions {
     display: flex;
     justify-content: flex-end;
@@ -467,6 +514,28 @@
     font-weight: 700;
     cursor: pointer;
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+  }
+
+  .spinner {
+    width: 15px;
+    height: 15px;
+    border: 2px solid #ffffff70;
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
   }
 
   .primary-button {
@@ -516,6 +585,12 @@
     margin-bottom: 0;
     color: var(--muted);
     line-height: 1.6;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spinner {
+      animation: none;
+    }
   }
 
   @media (max-width: 760px) {
