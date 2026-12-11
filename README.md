@@ -127,7 +127,17 @@ pnpm --dir client check
 pnpm --dir server test:ci
 ```
 
-The server test suite includes integration and service tests. Vitest and Playwright are the project's testing tools.
+The server test suite includes integration and service tests. E2E tests are written with Playwright. `client/tests/e2e/full-flow.spec.ts` covers account registration, creating an application, and verifying it appears on the applications board.
+
+To run the E2E suite, install the root dependencies and Playwright's Chromium browser:
+
+```bash
+pnpm install
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
+
+The Playwright config starts the client dev server automatically. The E2E flow also requires the Express server to be running with a working MongoDB connection; start it in a separate terminal with `pnpm --dir server dev`.
 
 ## 🔭 Future Features
 
