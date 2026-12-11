@@ -25,6 +25,17 @@ router.use(requireAuth);
  *     responses:
  *       200:
  *         description: Applications retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Application'
+ *                 pagination:
+ *                   type: object
  *       401:
  *         description: Unauthorized
  */
@@ -56,6 +67,13 @@ router.get('/', listApplications);
  *     responses:
  *       201:
  *         description: Application created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   $ref: '#/components/schemas/Application'
  *       400:
  *         description: Bad Request
  *       401:
@@ -81,6 +99,13 @@ router.post('/', createApplication);
  *     responses:
  *       200:
  *         description: Application retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   $ref: '#/components/schemas/Application'
  *       401:
  *         description: Unauthorized
  *       404:
@@ -163,6 +188,13 @@ router.get('/:applicationId', getApplication);
  *     responses:
  *       200:
  *         description: Application updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   $ref: '#/components/schemas/Application'
  *       400:
  *         description: Invalid application data
  *       401:
@@ -201,6 +233,13 @@ router.patch('/:applicationId', updateApplication);
  *     responses:
  *       200:
  *         description: Application status updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   $ref: '#/components/schemas/Application'
  *       400:
  *         description: Invalid application status
  *       401:

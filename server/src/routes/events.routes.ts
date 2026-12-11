@@ -44,6 +44,15 @@ router.use(requireAuth);
  *     responses:
  *       200:
  *         description: Events retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Event'
  *       400:
  *         description: Invalid event filters
  *       401:
@@ -106,6 +115,13 @@ router.get('/events', listEventsController);
  *     responses:
  *       201:
  *         description: Event created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   $ref: '#/components/schemas/Event'
  *       400:
  *         description: Invalid event data
  *       401:
@@ -133,6 +149,13 @@ router.post('/applications/:applicationId/events', createEventController);
  *     responses:
  *       200:
  *         description: Event retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   $ref: '#/components/schemas/Event'
  *       401:
  *         description: Unauthorized
  *       404:
@@ -194,6 +217,13 @@ router.get('/events/:eventId', getEventController);
  *     responses:
  *       200:
  *         description: Event updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   $ref: '#/components/schemas/Event'
  *       400:
  *         description: Invalid event data
  *       401:

@@ -32,6 +32,15 @@ router.use(requireAuth);
  *     responses:
  *       200:
  *         description: Contacts retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Contact'
  *       400:
  *         description: Invalid search query
  *       401:
@@ -85,6 +94,13 @@ router.get('/contacts', listContactsController);
  *     responses:
  *       201:
  *         description: Contact created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   $ref: '#/components/schemas/Contact'
  *       400:
  *         description: Invalid contact data
  *       401:
@@ -110,6 +126,13 @@ router.post('/contacts', createContactController);
  *     responses:
  *       200:
  *         description: Contact retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   $ref: '#/components/schemas/Contact'
  *       401:
  *         description: Unauthorized
  *       404:
@@ -167,6 +190,13 @@ router.get('/contacts/:contactId', getContactController);
  *     responses:
  *       200:
  *         description: Contact updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   $ref: '#/components/schemas/Contact'
  *       400:
  *         description: Invalid contact data
  *       401:
@@ -224,6 +254,13 @@ router.delete('/contacts/:contactId', deleteContactController);
  *     responses:
  *       200:
  *         description: Contact linked successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   $ref: '#/components/schemas/Contact'
  *       401:
  *         description: Unauthorized
  *       404:
@@ -254,6 +291,13 @@ router.put('/applications/:applicationId/contacts/:contactId', linkContactContro
  *     responses:
  *       200:
  *         description: Contact unlinked successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   $ref: '#/components/schemas/Contact'
  *       401:
  *         description: Unauthorized
  *       404:

@@ -33,6 +33,13 @@ router.use(requireAuth);
  *     responses:
  *       200:
  *         description: Profile updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   $ref: '#/components/schemas/User'
  *       400:
  *         description: Invalid profile data or unsupported email change
  *       401:
