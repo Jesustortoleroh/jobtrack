@@ -6,6 +6,7 @@
 		"better-svelte-router": "^1.4.2"
 	},
 	"devDependencies": {
-		"@playwright/test": "^1.66.0"
+		"@playwright/test": "^1.66.0",
+		"@types/node": "^26.6.12"
 	}
 }
