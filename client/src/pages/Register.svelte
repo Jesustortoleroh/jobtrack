@@ -35,8 +35,8 @@
         return;
       }
 
-      toast.success('Account created successfully.');
-      void push('/dashboard');
+      toast.success('Account created. Check your email for a verification link.');
+      void push('/login');
     } catch {
       errorMessage = 'We could not reach the server. Check your connection and try again.';
     } finally {

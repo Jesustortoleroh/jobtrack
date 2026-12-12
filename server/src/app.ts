@@ -9,6 +9,7 @@ import { toNodeHandler } from 'better-auth/node';
 
 // Local Imports
 import { auth } from './auth.ts';
+import authRoutes from './routes/auth.routes.ts';
 import swaggerUi from 'swagger-ui-express';
 import routes from './routes/index.ts';
 import applicationRoutes from './routes/applications.routes.ts';
@@ -42,7 +43,7 @@ app.get('/api-docs.json', (_req, res) => {
 });
 
 const authLimiter = rateLimit({
-  max: 20,
+  limit: 20,
   windowMs: 15 * 60 * 1000,
   message: 'Too many authentication requests from this IP, please try again in 15 minutes!',
 });
@@ -55,6 +56,8 @@ const limiter = rateLimit({
 
 app.use('/api/auth', authLimiter);
 app.use('/api', limiter);
+
+app.use(authRoutes);
 
 // --- 1. BETTER AUTH HANDLER ---
 // This must be mounted BEFORE express.json() so Better-Auth can handle its own body parsing.

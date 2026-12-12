@@ -41,6 +41,9 @@ export const routes: RouteDefinition = {
     asyncComponent: () => import('./pages/Register.svelte'),
     conditions: [requireAnonymous],
   }),
+  '/verify-email': wrap({
+    asyncComponent: () => import('./pages/VerifyEmail.svelte'),
+  }),
   '/dashboard': wrap({
     asyncComponent: () => import('./features/dashboard/pages/Dashboard.svelte'),
     conditions: [requireAuthentication],

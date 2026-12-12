@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { push } from 'svelte-spa-router';
   import Input from '../lib/components/forms/Input.svelte';
   import GoogleSignInButton from '../lib/components/GoogleSignInButton.svelte';
@@ -20,6 +21,15 @@
   let password = $state('');
   let isSubmitting = $state(false);
   let errorMessage = $state('');
+  let verificationStatus = $state<'verified' | 'failed' | null>(null);
+
+  onMount(() => {
+    const query = window.location.hash.split('?').slice(1).join('?');
+    const verified = new URLSearchParams(query).get('verified');
+
+    if (verified === 'true') verificationStatus = 'verified';
+    if (verified === 'false') verificationStatus = 'failed';
+  });
 
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
@@ -67,6 +77,12 @@
     <p class="eyebrow"><span></span> Welcome back</p>
     <h1 id="signin-title">Return to your<br /><em>workspace.</em></h1>
     <p class="auth-lede">Sign in to pick up where you left off and keep your search moving forward.</p>
+
+    {#if verificationStatus === 'verified'}
+      <p class="form-success" role="status">Email verified. You can now sign in.</p>
+    {:else if verificationStatus === 'failed'}
+      <p class="form-error" role="alert">This verification link is invalid or expired.</p>
+    {/if}
 
     <form onsubmit={handleSubmit}>
       <Input id="email" label="Email address" type="email" autocomplete="email" placeholder="taylor@example.com" required bind:value={email} disabled={isSubmitting} />
@@ -142,6 +158,16 @@
     border-left: 3px solid var(--accent);
     background: #f5e5df;
     color: #8c321e;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .form-success {
+    margin: 0 0 20px;
+    padding: 11px 13px;
+    border-left: 3px solid #45805e;
+    background: #e5f0e9;
+    color: #303f36;
     font-size: 12px;
     line-height: 1.5;
   }
