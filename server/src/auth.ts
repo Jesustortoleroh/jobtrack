@@ -51,6 +51,10 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+  accountLinking: {
+    enabled: true,
+    trustedProviders: ['google'],
+  },
 });
 
 type AuthSession = NonNullable<Awaited<ReturnType<typeof auth.api.getSession>>>;
