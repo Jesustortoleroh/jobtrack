@@ -28,6 +28,7 @@ const publicDirectory = path.join(serverDirectory, 'public');
 const swaggerJsonPath = path.join(publicDirectory, 'swagger.json');
 
 const app: express.Application = express();
+app.set('trust proxy', 1);
 
 app.use(
   cors({
@@ -41,7 +42,7 @@ app.get('/api-docs.json', (_req, res) => {
 });
 
 const authLimiter = rateLimit({
-  max: 10,
+  max: 20,
   windowMs: 15 * 60 * 1000,
   message: 'Too many authentication requests from this IP, please try again in 15 minutes!',
 });
