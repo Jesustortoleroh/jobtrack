@@ -591,6 +591,81 @@ describe('resume routes', () => {
       .set('x-test-user', userId)
       .expect(204);
   });
+
+  it('uploads, downloads, replaces, and removes a resume file', async () => {
+    const resumeId = await insertResume();
+    const fileRoute = `/api/v1/resumes/${resumeId.toString()}/file`;
+    const pdf = Buffer.from('%PDF-1.4 first resume');
+
+    await request(app)
+      .put(fileRoute)
+      .set('x-test-user', userId)
+      .attach('file', pdf, { filename: 'Resume_2026C.pdf', contentType: 'application/pdf' })
+      .expect(200)
+      .expect((response) =>
+        expect(objectValue(responseData(response))).toMatchObject({
+          fileName: 'Resume_2026C.pdf',
+          fileType: 'application/pdf',
+          fileSize: pdf.length,
+        }),
+      );
+
+    await request(app)
+      .get(fileRoute)
+      .set('x-test-user', userId)
+      .buffer(true)
+      .parse((response, callback) => {
+        const chunks: Buffer[] = [];
+        response.on('data', (chunk: Buffer) => chunks.push(chunk));
+        response.on('end', () => callback(null, Buffer.concat(chunks)));
+      })
+      .expect(200)
+      .expect('Content-Type', 'application/pdf')
+      .expect((response) => expect(Buffer.from(response.body as Buffer).equals(pdf)).toBe(true));
+
+    await request(app).get(fileRoute).set('x-test-user', otherUserId).expect(404);
+
+    await request(app)
+      .put(fileRoute)
+      .set('x-test-user', userId)
+      .attach('file', Buffer.from('not a resume'), {
+        filename: 'notes.txt',
+        contentType: 'text/plain',
+      })
+      .expect(400);
+
+    await request(app)
+      .put(fileRoute)
+      .set('x-test-user', userId)
+      .attach('file', Buffer.from('%PDF-1.4 second resume'), {
+        filename: 'Resume_2026D.pdf',
+        contentType: 'application/pdf',
+      })
+      .expect(200);
+    expect(await db().collection('resumeFiles.files').countDocuments()).toBe(1);
+
+    await request(app).delete(fileRoute).set('x-test-user', userId).expect(200);
+    expect(await db().collection('resumeFiles.files').countDocuments()).toBe(0);
+    await request(app).get(fileRoute).set('x-test-user', userId).expect(404);
+  });
+
+  it('deletes the stored file when its resume is deleted', async () => {
+    const resumeId = await insertResume();
+    await request(app)
+      .put(`/api/v1/resumes/${resumeId.toString()}/file`)
+      .set('x-test-user', userId)
+      .attach('file', Buffer.from('%PDF-1.4'), {
+        filename: 'cv.pdf',
+        contentType: 'application/pdf',
+      })
+      .expect(200);
+
+    await request(app)
+      .delete(`/api/v1/resumes/${resumeId.toString()}`)
+      .set('x-test-user', userId)
+      .expect(204);
+    expect(await db().collection('resumeFiles.files').countDocuments()).toBe(0);
+  });
 });
 
 describe('dashboard routes', () => {

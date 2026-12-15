@@ -1,10 +1,32 @@
-import { ObjectId, type Document } from 'mongodb';
+import { GridFSBucket, ObjectId, type Document } from 'mongodb';
+import type { Readable } from 'node:stream';
 import { getDatabase } from '../database/index.ts';
 import CustomError from '../errors/CustomError.ts';
 import type { CreateResumeData, ResumeWriteData } from '../models/resume.schema.ts';
 
 function resumeNotFound(): never {
   throw new CustomError({ message: 'Resume not found', statusCode: 404, code: 'ERR_NF' });
+}
+
+export type UploadedResumeFile = {
+  originalname: string;
+  mimetype: string;
+  size: number;
+  buffer: Buffer;
+};
+
+/** Resume files are stored in MongoDB GridFS so they survive server restarts and redeploys. */
+function resumeFileBucket(): GridFSBucket {
+  return new GridFSBucket(getDatabase(), { bucketName: 'resumeFiles' });
+}
+
+async function deleteStoredFile(fileId: unknown): Promise<void> {
+  if (!(fileId instanceof ObjectId)) return;
+  try {
+    await resumeFileBucket().delete(fileId);
+  } catch {
+    // The file is already gone; nothing left to clean up.
+  }
 }
 
 function storedString(document: Document, field: string): string {
@@ -101,7 +123,7 @@ export async function updateResume(id: string, data: ResumeWriteData, userId: st
 }
 
 export async function deleteResume(id: string, userId: string): Promise<void> {
-  const { _id } = await getOwnedResume(id, userId);
+  const { _id, resume } = await getOwnedResume(id, userId);
   const applicationCount = await getDatabase()
     .collection('applications')
     .countDocuments({ resumeId: _id, userId });
@@ -113,4 +135,77 @@ export async function deleteResume(id: string, userId: string): Promise<void> {
     });
   }
   await getDatabase().collection('resumes').deleteOne({ _id, userId });
+  await deleteStoredFile(resume.fileId);
+}
+
+/** Saves an uploaded file for a resume, replacing any file it already had. */
+export async function uploadResumeFile(id: string, file: UploadedResumeFile, userId: string) {
+  const { _id, resume } = await getOwnedResume(id, userId);
+
+  const fileId = new ObjectId();
+  await new Promise<void>((resolve, reject) => {
+    const upload = resumeFileBucket().openUploadStreamWithId(fileId, file.originalname, {
+      metadata: { userId, resumeId: _id, contentType: file.mimetype },
+    });
+    upload.once('finish', () => resolve());
+    upload.once('error', reject);
+    upload.end(file.buffer);
+  });
+
+  const result = await getDatabase()
+    .collection('resumes')
+    .findOneAndUpdate(
+      { _id, userId },
+      {
+        $set: {
+          fileId,
+          fileName: file.originalname,
+          fileType: file.mimetype,
+          fileSize: file.size,
+          updatedAt: new Date(),
+        },
+      },
+      { returnDocument: 'after' },
+    );
+  if (!result) {
+    await deleteStoredFile(fileId);
+    resumeNotFound();
+  }
+  await deleteStoredFile(resume.fileId);
+  return result;
+}
+
+/** Removes a resume's uploaded file but keeps the resume itself. */
+export async function removeResumeFile(id: string, userId: string) {
+  const { _id, resume } = await getOwnedResume(id, userId);
+  const result = await getDatabase()
+    .collection('resumes')
+    .findOneAndUpdate(
+      { _id, userId },
+      {
+        $unset: { fileId: '', fileName: '', fileType: '', fileSize: '' },
+        $set: { updatedAt: new Date() },
+      },
+      { returnDocument: 'after' },
+    );
+  if (!result) resumeNotFound();
+  await deleteStoredFile(resume.fileId);
+  return result;
+}
+
+/** Opens a resume's uploaded file for download. */
+export async function openResumeFile(
+  id: string,
+  userId: string,
+): Promise<{ stream: Readable; fileName: string; fileType: string; fileSize: number }> {
+  const { resume } = await getOwnedResume(id, userId);
+  if (!(resume.fileId instanceof ObjectId)) {
+    throw new CustomError({ message: 'This resume has no file', statusCode: 404, code: 'ERR_NF' });
+  }
+  return {
+    stream: resumeFileBucket().openDownloadStream(resume.fileId),
+    fileName: typeof resume.fileName === 'string' ? resume.fileName : 'resume',
+    fileType: typeof resume.fileType === 'string' ? resume.fileType : 'application/octet-stream',
+    fileSize: typeof resume.fileSize === 'number' ? resume.fileSize : 0,
+  };
 }
