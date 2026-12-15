@@ -278,6 +278,41 @@ describe('application routes', () => {
 });
 
 describe('contact routes', () => {
+  it('sets, clears, and validates the last contacted date', async () => {
+    const contactId = await insertContact();
+    const route = `/api/v1/contacts/${contactId.toString()}`;
+    const contactedAt = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+
+    await request(app)
+      .patch(route)
+      .set('x-test-user', userId)
+      .send({ lastContactedAt: contactedAt })
+      .expect(200);
+    const saved = await db().collection('contacts').findOne({ _id: contactId });
+    expect(saved?.lastContactedAt).toBeInstanceOf(Date);
+    expect((saved?.lastContactedAt as Date).toISOString()).toBe(contactedAt);
+
+    const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+    await request(app)
+      .patch(route)
+      .set('x-test-user', userId)
+      .send({ lastContactedAt: nextWeek })
+      .expect(400);
+    await request(app)
+      .patch(route)
+      .set('x-test-user', userId)
+      .send({ lastContactedAt: 'not a date' })
+      .expect(400);
+
+    await request(app)
+      .patch(route)
+      .set('x-test-user', userId)
+      .send({ lastContactedAt: null })
+      .expect(200);
+    const cleared = await db().collection('contacts').findOne({ _id: contactId });
+    expect(cleared?.lastContactedAt).toBeNull();
+  });
+
   it('lists contacts with search and user scoping', async () => {
     await insertContact({ name: 'Jordan Lee' });
     await insertContact({ name: 'Morgan Smith' });
