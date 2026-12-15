@@ -7,6 +7,7 @@
   import Textarea from "../../../lib/components/forms/Textarea.svelte";
   import { authClient } from "../../../lib/auth-client";
   import { toast } from "../../../lib/toast";
+  import { lastContactedLabel } from "../contacts";
 
   function navigate(path: string) {
     const destination =
@@ -28,6 +29,7 @@
     email?: string | null;
     phone?: string | null;
     linkedInUrl?: string | null;
+    lastContactedAt?: string | null;
   };
 
   let isCheckingSession = $state(true);
@@ -225,6 +227,7 @@
               <div class="contact-main">
                 <h2>{contact.name}</h2>
                 {#if contact.jobTitle || contact.company}<p>{contact.jobTitle}{contact.jobTitle && contact.company ? " · " : ""}{contact.company}</p>{/if}
+                <p class="last-contacted" class:never={!contact.lastContactedAt}>{lastContactedLabel(contact.lastContactedAt)}</p>
               </div>
               <div class="contact-details">
                 {#if contact.email}<span>{contact.email}</span>{/if}
@@ -446,6 +449,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
   }
+  .contact-main .last-contacted { margin-top: 6px; color: var(--accent-dark); font-size: 11px; font-weight: 700; }
+  .contact-main .last-contacted.never { color: var(--muted); font-weight: 400; }
   .contact-card {
     min-width: 0;
     border: 1px solid var(--line);

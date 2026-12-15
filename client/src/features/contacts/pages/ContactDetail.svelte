@@ -7,6 +7,7 @@
   import Textarea from "../../../lib/components/forms/Textarea.svelte";
   import { authClient } from "../../../lib/auth-client";
   import { toast } from "../../../lib/toast";
+  import { fromDateInputValue, lastContactedLabel, toDateInputValue } from "../contacts";
 
   function navigate(path: string) {
     const destination =
@@ -44,6 +45,7 @@
     phone?: string | null;
     linkedInUrl?: string | null;
     notes?: string | null;
+    lastContactedAt?: string | null;
     applications: Application[];
     contactNotes: ContactNote[];
   };
@@ -63,7 +65,9 @@
   let phone = $state("");
   let linkedInUrl = $state("");
   let notes = $state("");
+  let lastContactedDate = $state("");
   let nameError = $state("");
+  let isMarkingContacted = $state(false);
 
   const baseUrl = () =>
     (import.meta.env.VITE_BACKEND_URL ?? "http://localhost:3000/api").replace(/\/$/, "");
@@ -100,6 +104,7 @@
     phone = contact.phone ?? "";
     linkedInUrl = contact.linkedInUrl ?? "";
     notes = contact.notes ?? "";
+    lastContactedDate = toDateInputValue(contact.lastContactedAt);
     nameError = "";
     isEditDialogOpen = true;
   }
@@ -126,6 +131,11 @@
           phone: phone.trim() || null,
           linkedInUrl: linkedInUrl.trim() || null,
           notes: notes.trim() || null,
+          // Keep the exact saved time unless the date was changed.
+          lastContactedAt:
+            lastContactedDate === toDateInputValue(contact?.lastContactedAt)
+              ? (contact?.lastContactedAt ?? null)
+              : fromDateInputValue(lastContactedDate),
         }),
       });
       if (!response.ok) throw new Error("contact update failed");
@@ -137,6 +147,28 @@
       toast.error("We could not update this contact. Please try again.");
     } finally {
       isSaving = false;
+    }
+  }
+
+  async function markContactedToday() {
+    if (!contact) return;
+    isMarkingContacted = true;
+    try {
+      const lastContactedAt = new Date().toISOString();
+      const response = await fetch(`${baseUrl()}/contacts/${encodeURIComponent(contactId)}`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lastContactedAt }),
+      });
+      if (!response.ok) throw new Error("contact update failed");
+
+      contact.lastContactedAt = lastContactedAt;
+      toast.success(`Marked ${contact.name} as contacted today.`);
+    } catch {
+      toast.error("We could not update this contact. Please try again.");
+    } finally {
+      isMarkingContacted = false;
     }
   }
 
@@ -203,6 +235,18 @@
           <p class="eyebrow"><span></span> Contact information</p>
           <h2 id="contact-info-title">How to reach them</h2>
           <dl class="contact-info">
+            <div class="last-contacted">
+              <dt>Last contacted</dt>
+              <dd>
+                <span>
+                  {lastContactedLabel(contact.lastContactedAt)}
+                  {#if contact.lastContactedAt}<small>{formattedDate(contact.lastContactedAt)}</small>{/if}
+                </span>
+                <button class="mark-button" type="button" onclick={markContactedToday} disabled={isMarkingContacted}>
+                  {isMarkingContacted ? "Saving…" : "Mark contacted today"}
+                </button>
+              </dd>
+            </div>
             {#if contact.email}<div><dt>Email</dt><dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd></div>{/if}
             {#if contact.phone}<div><dt>Phone</dt><dd><a href={`tel:${contact.phone}`}>{contact.phone}</a></dd></div>{/if}
             {#if contact.linkedInUrl}<div><dt>LinkedIn</dt><dd><a href={contact.linkedInUrl} target="_blank" rel="noreferrer">View profile ↗</a></dd></div>{/if}
@@ -263,6 +307,16 @@
         <Input id="edit-contact-phone" label="Phone" placeholder="(555) 123-4567" bind:value={phone} disabled={isSaving} />
       </div>
       <Input id="edit-contact-linkedin" label="LinkedIn URL" placeholder="https://linkedin.com/in/jordanlee" bind:value={linkedInUrl} disabled={isSaving} />
+      <label class="date-field" for="edit-contact-last-contacted">
+        <span>Last contacted</span>
+        <input
+          id="edit-contact-last-contacted"
+          type="date"
+          max={toDateInputValue(new Date())}
+          bind:value={lastContactedDate}
+          disabled={isSaving}
+        />
+      </label>
       <Textarea id="edit-contact-notes" label="Notes" placeholder="How you met, next steps, or useful context…" maxlength={5000} bind:value={notes} disabled={isSaving} />
     </form>
     {#snippet footer()}
@@ -311,6 +365,15 @@
   dd { margin: 0; font-size: 13px; }
   dd a { color: var(--ink); overflow-wrap: anywhere; }
   dd a:hover { color: var(--accent-dark); }
+  .last-contacted dd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .last-contacted small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+  .mark-button { padding: 8px 12px; border: 1px solid var(--line); border-radius: 3px; background: #fff; cursor: pointer; font-size: 12px; font-weight: 700; }
+  .mark-button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-dark); }
+  .mark-button:disabled { cursor: wait; opacity: 0.65; }
+  .date-field { display: grid; gap: 9px; }
+  .date-field span { color: var(--ink); font-size: 12px; font-weight: 700; }
+  .date-field input { width: 100%; min-height: 50px; padding: 0 14px; border: 1px solid var(--line); border-radius: 3px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; }
+  .date-field input:focus { outline: none; border-color: var(--accent); }
   .linked-list { margin-top: 26px; border-top: 1px solid var(--line); }
   .linked-list button { width: 100%; padding: 15px 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; border: 0; border-bottom: 1px solid var(--line); background: none; cursor: pointer; text-align: left; }
   .linked-list button:hover strong { color: var(--accent-dark); }
