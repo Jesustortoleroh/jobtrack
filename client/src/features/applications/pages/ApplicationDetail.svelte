@@ -17,8 +17,15 @@
     type ApplicationPayload,
   } from '../applications';
   import { toast } from '../../../lib/toast';
+  import { resumeFileUrl } from '../../resumes/resumes';
 
-  type LinkedResume = { _id: string; name: string; version: string; fileUrl?: string | null };
+  type LinkedResume = {
+    _id: string;
+    name: string;
+    version: string;
+    fileUrl?: string | null;
+    fileName?: string | null;
+  };
   type Application = ApplicationRecord & {
     resume?: LinkedResume | null;
     related?: { contacts?: Contact[] };
@@ -353,7 +360,11 @@
         {#if application.resume}
           <p class="resume-name">{application.resume.name}</p>
           <p class="muted">Version {application.resume.version}</p>
-          {#if safeLink(application.resume.fileUrl)}
+          {#if application.resume.fileName}
+            <a class="posting-link" href={resumeFileUrl(application.resume._id)} target="_blank" rel="noreferrer">
+              Open resume<span class="visually-hidden"> (opens in a new tab)</span> ↗
+            </a>
+          {:else if safeLink(application.resume.fileUrl)}
             <a class="posting-link" href={safeLink(application.resume.fileUrl)} target="_blank" rel="noreferrer">
               Open resume<span class="visually-hidden"> (opens in a new tab)</span> ↗
             </a>

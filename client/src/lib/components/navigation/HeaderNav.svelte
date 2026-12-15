@@ -68,6 +68,7 @@
   <nav id="app-nav" class:is-open={isMenuOpen} aria-label="Account navigation">
     <button class="dashboard-link" type="button" onclick={() => go('/dashboard')}>Dashboard</button>
     <button class="contacts-link" type="button" onclick={() => go('/contacts')}>Contacts</button>
+    <button class="resumes-link" type="button" onclick={() => go('/resumes')}>Resumes</button>
     <button class="sign-out-button" type="button" onclick={handleSignOut} disabled={isSigningOut}>
       {isSigningOut ? 'Signing out…' : 'Sign out'}
     </button>
@@ -117,7 +118,8 @@
   }
 
   .dashboard-link:hover,
-  .contacts-link:hover {
+  .contacts-link:hover,
+  .resumes-link:hover {
     color: var(--accent);
   }
 
