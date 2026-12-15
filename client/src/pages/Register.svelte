@@ -2,12 +2,19 @@
   import { push } from 'svelte-spa-router';
   import Input from '../lib/components/forms/Input.svelte';
   import GoogleSignInButton from '../lib/components/GoogleSignInButton.svelte';
+  import PasswordChecklist from '../lib/components/ui/PasswordChecklist.svelte';
   import { authClient } from '../lib/auth-client';
   import { toast } from '../lib/toast';
 
   let displayName = $state('');
   let email = $state('');
   let password = $state('');
+  let isPasswordValid = $derived(
+    password.length >= 8 &&
+      /[A-Z]/.test(password) &&
+      /[a-z]/.test(password) &&
+      /\d/.test(password),
+  );
   let isSubmitting = $state(false);
   let errorMessage = $state('');
 
@@ -28,8 +35,8 @@
         return;
       }
 
-      toast.success('Account created successfully.');
-      void push('/dashboard');
+      toast.success('Account created. Check your email for a verification link.');
+      void push('/login');
     } catch {
       errorMessage = 'We could not reach the server. Check your connection and try again.';
     } finally {
@@ -98,12 +105,17 @@
         bind:value={password}
         disabled={isSubmitting}
       />
+      <PasswordChecklist {password} />
 
       {#if errorMessage}
         <p class="form-error" role="alert">{errorMessage}</p>
       {/if}
 
-      <button class="button button-primary submit-button" type="submit" disabled={isSubmitting}>
+      <button
+        class="button button-primary submit-button"
+        type="submit"
+        disabled={!isPasswordValid || isSubmitting}
+      >
         {isSubmitting ? 'Creating account…' : 'Create account'}
         {#if !isSubmitting}
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6M3 10h10" /></svg>

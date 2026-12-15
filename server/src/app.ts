@@ -28,6 +28,7 @@ const publicDirectory = path.join(serverDirectory, 'public');
 const swaggerJsonPath = path.join(publicDirectory, 'swagger.json');
 
 const app: express.Application = express();
+app.set('trust proxy', 1);
 
 app.use(
   cors({
@@ -39,6 +40,21 @@ app.use(
 app.get('/api-docs.json', (_req, res) => {
   res.sendFile(swaggerJsonPath);
 });
+
+const authLimiter = rateLimit({
+  limit: 20,
+  windowMs: 15 * 60 * 1000,
+  message: 'Too many authentication requests from this IP, please try again in 15 minutes!',
+});
+
+const limiter = rateLimit({
+  limit: 100, // <-- Actualizado de 'max' a 'limit' para consistencia
+  windowMs: 60 * 60 * 1000,
+  message: 'Too many requests from this IP, please try again in an hour!',
+});
+
+app.use('/api/auth', authLimiter);
+app.use('/api', limiter);
 
 // --- 1. BETTER AUTH HANDLER ---
 // This must be mounted BEFORE express.json() so Better-Auth can handle its own body parsing.
@@ -55,13 +71,6 @@ app.use(helmet());
 if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
-
-const limiter = rateLimit({
-  max: 100,
-  windowMs: 60 * 60 * 1000,
-  message: 'Too many requests from this IP, please try again in an hour!',
-});
-app.use('/api', limiter);
 
 // --- 3. ROUTES ---
 app.use('/api/v1/', routes);

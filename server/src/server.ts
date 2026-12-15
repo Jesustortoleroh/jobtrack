@@ -5,12 +5,13 @@ const port = process.env.PORT || 3000;
 await initializeDatabase();
 const { default: app } = await import('./app.ts');
 
-const server = app.listen(port, () => {
-  console.log(`Server running on http://localhost:${port}`);
+// Listen on 0.0.0.0 to accept external connections in production (Render)
+const server = app.listen(Number(port), '0.0.0.0', () => {
+  console.log(`Server running on port ${port}`);
 });
 
-// Graceful shutdown
-process.on('SIGINT', () => {
+// Graceful shutdown handler (Render uses SIGTERM, local uses SIGINT)
+const shutdown = () => {
   console.log('\nShutting down gracefully...');
   server.close((serverError) => {
     if (serverError) {
@@ -26,4 +27,7 @@ process.on('SIGINT', () => {
         process.exitCode = 1;
       });
   });
-});
+};
+
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);

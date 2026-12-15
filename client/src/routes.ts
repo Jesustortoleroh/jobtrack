@@ -41,6 +41,7 @@ export const routes: RouteDefinition = {
     asyncComponent: () => import('./pages/Register.svelte'),
     conditions: [requireAnonymous],
   }),
+  // ❌ RUTA DE VERIFY-EMAIL ELIMINADA
   '/dashboard': wrap({
     asyncComponent: () => import('./features/dashboard/pages/Dashboard.svelte'),
     conditions: [requireAuthentication],
