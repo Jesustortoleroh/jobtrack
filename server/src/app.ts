@@ -10,6 +10,7 @@ import { toNodeHandler } from 'better-auth/node';
 // Local Imports
 import { auth } from './auth.ts';
 import swaggerUi from 'swagger-ui-express';
+import { swaggerSpec } from './config/swagger.ts';
 import routes from './routes/index.ts';
 import applicationRoutes from './routes/applications.routes.ts';
 import dashboardRoutes from './routes/dashboard.routes.ts';
@@ -25,7 +26,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const serverDirectory = path.dirname(__dirname);
 const publicDirectory = path.join(serverDirectory, 'public');
-const swaggerJsonPath = path.join(publicDirectory, 'swagger.json');
 
 const app: express.Application = express();
 app.set('trust proxy', 1);
@@ -38,7 +38,7 @@ app.use(
 );
 
 app.get('/api-docs.json', (_req, res) => {
-  res.sendFile(swaggerJsonPath);
+  res.json(swaggerSpec);
 });
 
 const authLimiter = rateLimit({
@@ -48,7 +48,7 @@ const authLimiter = rateLimit({
 });
 
 const limiter = rateLimit({
-  limit: 100, // <-- Actualizado de 'max' a 'limit' para consistencia
+  limit: 100, // <-- Updated from 'max' to 'limit' for consistency
   windowMs: 60 * 60 * 1000,
   message: 'Too many requests from this IP, please try again in an hour!',
 });
@@ -99,7 +99,14 @@ app.get('/health', (req, res) => {
   res.status(200).json({ status: 'success', message: 'Server is running' });
 });
 
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(null, { swaggerUrl: '/api-docs.json' }));
+app.use(
+  '/api-docs',
+  swaggerUi.serve,
+  swaggerUi.setup(null, {
+    swaggerUrl: '/api-docs.json',
+    swaggerOptions: { validatorUrl: null },
+  }),
+);
 
 // --- 4. ERROR HANDLING ---
 app.use((req, res, next) => {
